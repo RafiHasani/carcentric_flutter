@@ -17,9 +17,7 @@ final routerConfig = GoRouter(
       builder: (context, state, navigationShell) {
         return CarCentricBottomNavigation(navigationShell: navigationShell);
       },
-      redirect: (context, state) {
-        
-      },
+
       branches: [
         StatefulShellBranch(
           navigatorKey: _sectionNavigatorKey,
@@ -45,7 +43,6 @@ final routerConfig = GoRouter(
         ),
 
         StatefulShellBranch(
-          navigatorKey: _sectionNavigatorKey,
           routes: [
             GoRoute(
               // The screen to display as the root in the first tab of the
@@ -68,7 +65,6 @@ final routerConfig = GoRouter(
         ),
 
         StatefulShellBranch(
-          navigatorKey: _sectionNavigatorKey,
           routes: [
             GoRoute(
               // The screen to display as the root in the first tab of the
@@ -91,7 +87,6 @@ final routerConfig = GoRouter(
         ),
 
         StatefulShellBranch(
-          navigatorKey: _sectionNavigatorKey,
           routes: [
             GoRoute(
               // The screen to display as the root in the first tab of the
