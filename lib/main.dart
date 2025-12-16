@@ -26,7 +26,7 @@ class MainApp extends ConsumerWidget {
           routerConfig: routerConfig,
           theme: AppTheme.lightThemeData,
           darkTheme: AppTheme.darkThemeData,
-          themeMode: appTheme,
+          themeMode: .light, //appTheme,
         );
       },
     );
