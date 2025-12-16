@@ -1,3 +1,5 @@
+import 'package:carcentric_flutter/core/constants/app_colors.dart';
+import 'package:carcentric_flutter/core/utils/context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -14,16 +16,19 @@ class CarCentricBottomNavigation extends StatelessWidget {
       bottomNavigationBar: Padding(
         padding: EdgeInsets.all(24.h),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: .center,
+          mainAxisSize: .min,
           children: [
             ClipRRect(
               clipBehavior: Clip.hardEdge,
-              borderRadius: BorderRadiusGeometry.circular(56.r),
+              borderRadius: .circular(56.r),
               child: Container(
                 height: 56.h,
                 width: 0.7.sw,
-                color: Colors.grey.shade400,
+                color: context.isLightTheme
+                    ? AppColors.containerBackroundColorLight
+                    : AppColors.containerBackroundColor,
+
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -85,12 +90,17 @@ class BottomNavButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return IconButton.filledTonal(
+      padding: .all(12.r),
       style: IconButton.styleFrom(
-        backgroundColor: isFocused ? Colors.amberAccent : Colors.grey,
+        backgroundColor: isFocused
+            ? theme.focusColor
+            : AppColors.unFocuButtonColor,
+        foregroundColor: isFocused ? Colors.black : AppColors.iconColor,
       ),
       onPressed: onPressed,
-      icon: Icon(icon, size: 28.r),
+      icon: Icon(icon, size: 24.r),
     );
   }
 }

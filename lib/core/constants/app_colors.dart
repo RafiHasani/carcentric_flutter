@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  static Color get scaffoldBackgroundColor => const Color(0xFF242A32);
+  static Color get containerBackroundColor => const Color(0xFF5B5F65);
+  static Color get whiteColor => const Color(0xFF242A32);
+  static Color get focueButtonColor => const Color(0xFFFFFF1F);
+  static Color get unFocuButtonColor => const Color(0xFF74787B);
+  static Color get iconColor => const Color(0xFFB9BCBB);
+  static Color get primaryColorDark => const Color(0xFFB9BCBB);
+
+  //Dark Theme Colors
+
+  static Color get scaffoldBackgroundColorLight => const Color(0xFFF9F9F9);
+  static Color get containerBackroundColorLight => const Color(0xFFB9BCBB);
+  static Color get blackColor => const Color(0xFF242A32);
+  static Color get focueButtonColorLight => const Color(0xFFFFFF1F);
+  static Color get unFocuButtonColorLigth => const Color(0xFFD0D0D0);
+  static Color get iconColorLight => const Color(0xFF74787B);
+  static Color get primaryColorLight => const Color(0xFFB9BCBB);
+
+  // --- Dedicated Text Colors ---
+
+  static Color get darkThemeTextColor => const Color(0xFFFFFFFF);
+  static Color get lightThemeTextColor => const Color(0xFF000000);
+}
