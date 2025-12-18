@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppColors {
   static Color get scaffoldBackgroundColor => const Color(0xFF242A32);
   static Color get containerBackroundColor => const Color(0xFF5B5F65);
-  static Color get whiteColor => const Color(0xFF242A32);
+  static Color get whiteColor => const Color(0xFFFFFFFF);
   static Color get focueButtonColor => const Color(0xFFFFFF1F);
   static Color get unFocuButtonColor => const Color(0xFF74787B);
   static Color get iconColor => const Color(0xFFB9BCBB);
@@ -23,4 +23,10 @@ class AppColors {
 
   static Color get darkThemeTextColor => const Color(0xFFFFFFFF);
   static Color get lightThemeTextColor => const Color(0xFF000000);
+
+  static Color get inputBorderFocusedColorLight => const Color(0xFF2A2F37);
+  static Color get inputBorderFocusedColorDark => const Color(0xFFFFFFFF);
+
+  static Color get inputBorderUnFocusedColorLight => const Color(0xFF2A2F37);
+  static Color get inputBorderUnFocusedColorDark => const Color(0xFF878D90);
 }
