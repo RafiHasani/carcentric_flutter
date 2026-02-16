@@ -1,6 +1,6 @@
-import 'package:carcentric_flutter/core/app_providers/app_theme_state.dart';
-import 'package:carcentric_flutter/core/configs/router_config.dart';
-import 'package:carcentric_flutter/core/configs/theme_data.dart';
+import 'package:carcentric/core/app_providers/app_theme_state.dart';
+import 'package:carcentric/core/configs/router_config.dart';
+import 'package:carcentric/core/configs/theme_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

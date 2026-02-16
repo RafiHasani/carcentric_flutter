@@ -1,7 +1,7 @@
-import 'package:carcentric_flutter/core/app_providers/app_theme_state.dart';
-import 'package:carcentric_flutter/core/constants/app_colors.dart';
-import 'package:carcentric_flutter/core/constants/dummy_data.dart';
-import 'package:carcentric_flutter/core/utils/context_extension.dart';
+import 'package:carcentric/core/app_providers/app_theme_state.dart';
+import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/constants/dummy_data.dart';
+import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

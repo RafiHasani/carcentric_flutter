@@ -1,8 +1,8 @@
-import 'package:carcentric_flutter/core/configs/carcentric_bottom_navigation.dart';
-import 'package:carcentric_flutter/features/home/presentation/pages/home_page.dart';
-import 'package:carcentric_flutter/features/map/presentation/pages/map_page.dart';
-import 'package:carcentric_flutter/features/profile/presentation/pages/profile_page.dart';
-import 'package:carcentric_flutter/features/search/presentation/pages/search_page.dart';
+import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
+import 'package:carcentric/features/home/presentation/pages/home_page.dart';
+import 'package:carcentric/features/map/presentation/pages/map_page.dart';
+import 'package:carcentric/features/profile/presentation/pages/profile_page.dart';
+import 'package:carcentric/features/search/presentation/pages/search_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -70,8 +70,7 @@ final routerConfig = GoRouter(
               // The screen to display as the root in the first tab of the
               // bottom navigation bar.
               path: MapPage.path,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const MapPage(),
+              builder: (BuildContext context, GoRouterState state) => MapPage(),
               routes: [
                 // // The details screen to display stacked on navigator of the
                 // // first tab. This will cover screen A but not the application

@@ -1,5 +1,5 @@
-import 'package:carcentric_flutter/core/constants/app_colors.dart';
-import 'package:carcentric_flutter/core/constants/text_styles.dart';
+import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/constants/text_styles.dart';
 import 'package:flutter/material.dart';
 
 class AppTheme {

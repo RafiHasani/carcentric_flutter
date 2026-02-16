@@ -1,4 +1,4 @@
-import 'package:carcentric_flutter/core/constants/app_colors.dart';
+import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class TextStyles {
