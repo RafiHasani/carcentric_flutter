@@ -23,8 +23,6 @@ final routerConfig = GoRouter(
           navigatorKey: _sectionNavigatorKey,
           routes: [
             GoRoute(
-              // The screen to display as the root in the first tab of the
-              // bottom navigation bar.
               path: HomePage.path,
               builder: (BuildContext context, GoRouterState state) =>
                   const HomePage(),

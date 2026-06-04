@@ -1,17 +1,23 @@
 import 'package:carcentric/core/app_providers/app_theme_state.dart';
-import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/constants/dummy_data.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
+import 'package:carcentric/features/home/presentation/widgets/category_chip_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class HomePage extends ConsumerWidget {
-  static const String path = '/home';
+class HomePage extends ConsumerStatefulWidget {
+  static final String path = '/home';
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ConsumerStatefulWidget> createState() => _StateHomePage();
+}
+
+class _StateHomePage extends ConsumerState<HomePage> {
+  TextEditingController searchController = .new();
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -58,14 +64,25 @@ class HomePage extends ConsumerWidget {
               ),
 
               TextField(
+                controller: searchController,
+                maxLines: 1,
                 decoration: InputDecoration(
                   prefixIcon: Icon(
                     Icons.search_outlined,
                     color: context.theme.primaryColor,
                   ),
+
+                  suffixIcon: IconButton(
+                    onPressed: () {
+                      searchController.clear();
+                    },
+                    icon: Icon(Icons.clear, color: context.theme.primaryColor),
+                  ),
+
                   hintText: "Search for Car",
                 ),
               ),
+
               SizedBox(
                 height: 32.h,
                 child: ListView.builder(
@@ -81,38 +98,24 @@ class HomePage extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("Popular Car", style: context.textTheme.headlineMedium),
+                  Text(
+                    "Recently added",
+                    style: context.textTheme.headlineMedium,
+                  ),
                   TextButton(onPressed: () {}, child: Text("See All")),
                 ],
               ),
+
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     Text("Popular Car", style: context.textTheme.headlineMedium),
+              //     TextButton(onPressed: () {}, child: Text("See All")),
+              //   ],
+              // ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class CategoryChipWidget extends StatelessWidget {
-  final bool isSelected;
-  final String title;
-
-  const CategoryChipWidget({
-    super.key,
-    required this.title,
-    this.isSelected = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: .symmetric(horizontal: 2.w),
-      child: Chip(
-        backgroundColor: isSelected
-            ? AppColors.containerBackroundColor
-            : AppColors.containerBackroundColor,
-        label: Text(title, style: context.textTheme.bodyMedium),
-        shape: RoundedRectangleBorder(borderRadius: .circular(56.r)),
       ),
     );
   }
