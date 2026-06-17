@@ -1,3 +1,5 @@
+import 'package:fpdart/fpdart.dart';
+
 final List<CarCompany> carCompanies = [
   const CarCompany(title: 'All', logoPath: 'assets/logos/tesla.png'),
   const CarCompany(title: 'Tesla', logoPath: 'assets/logos/tesla.png'),

@@ -6,11 +6,21 @@ environment:
   sdk: ">=3.10.0 <4.0.0"
 
 dependencies:
+  cached_network_image: ^3.4.1
+  connectivity_plus: ^7.1.1
+  dio: ^5.9.2
+  equatable: ^2.0.8
   flutter:
     sdk: flutter
+  flutter_image_compress: ^2.4.0
   flutter_riverpod: ^3.0.3
   flutter_screenutil: ^5.9.3
+  fpdart: ^1.2.0
   go_router: ^17.0.1
+  image_picker: ^1.2.2
+  path_provider: ^2.1.5
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -18,6 +28,8 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 
 flutter:
+  config:
+    enable-swift-package-manager: false
   uses-material-design: true
 
   assets:
