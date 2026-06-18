@@ -1,11 +1,8 @@
 import 'dart:io';
-import 'package:carcentric/core/app_providers/app_language_provider.dart';
 import 'package:carcentric/core/app_providers/network_stats_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
-import 'package:carcentric/core/utils/error_model.dart';
-import 'package:carcentric/features/auth/presentation/providers/auth_provider.dart';
+import 'package:carcentric/core/network/dio_interceptor.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DioService {
@@ -25,39 +22,7 @@ class DioService {
     );
 
     _dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          final local = ref.watch(appLangProvider);
-          final token = Appconfig().token;
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
-          }
-          options.headers['Accept'] = 'application/json';
-          options.headers['Accept-Language'] = local;
-          handler.next(options);
-        },
-        onResponse: (response, handler) {
-          networkNotifier.setState(true);
-          debugPrint(response.toString());
-          handler.next(response);
-        },
-        onError: (DioException error, handler) {
-          if (error.error is SocketException) {
-            networkNotifier.setState(false);
-          }
-          if (error.response?.statusCode == 401) {
-            ref.read(authProvider.notifier).logoutStateUpdate();
-            _handleError(error);
-            return;
-          }
-          final status = error.response?.statusCode;
-          if (status == 500) {
-            debugPrint('Global 500 handler triggered');
-          }
-          _handleError(error);
-          handler.next(error);
-        },
-      ),
+      CacheInterceptor(ref: ref, networkNotifier: networkNotifier),
     );
   }
 
@@ -137,30 +102,5 @@ class DioService {
     });
 
     return _dio.post(path, data: formData);
-  }
-
-  void _handleError(DioException error) {
-    switch (error.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        throw Exception('Connection timeout');
-
-      case DioExceptionType.badResponse:
-        {
-          debugPrint(error.response?.data['message']);
-
-          throw ErrorModel(
-            error: error.response?.data['message'] ?? '',
-            statusCode: error.response?.statusCode ?? 400,
-          );
-        }
-
-      case DioExceptionType.cancel:
-        throw Exception('Request cancelled');
-
-      default:
-        throw Exception('Unexpected error occurred');
-    }
   }
 }

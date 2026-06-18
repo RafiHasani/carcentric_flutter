@@ -8,7 +8,7 @@ class Appconfig {
 
   Appconfig._internal();
 
-  final String baseUrl = 'localhost:3000';
+  final String baseUrl = 'http://localhost:3000';
 
   String? token;
   User? user;

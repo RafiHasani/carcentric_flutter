@@ -2,6 +2,7 @@ import 'package:carcentric/core/app_providers/shared_pref_provider.dart';
 import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/features/home/data/repository_impl/home_repo_impl.dart';
+import 'package:carcentric/features/home/domain/models/car_brands_response_model.dart';
 import 'package:carcentric/features/home/domain/models/car_response_model.dart';
 import 'package:carcentric/features/home/domain/repositories/home_repo.dart';
 import 'package:equatable/equatable.dart';
@@ -9,20 +10,50 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final productPageProvider =
-    StateNotifierProvider.autoDispose<ProductNotifier, HomePageState>((ref) {
+final homePageProvider =
+    StateNotifierProvider.autoDispose<HomePageNotifier, HomePageState>((ref) {
       final repo = ref.read(homeRepoImplProvider);
       final prefs = ref.watch(sharedPreferencesProvider);
-      return ProductNotifier(repo: repo, prefs: prefs);
+      return HomePageNotifier(repo: repo, prefs: prefs);
     });
 
-class ProductNotifier extends StateNotifier<HomePageState> {
+class HomePageNotifier extends StateNotifier<HomePageState> {
   final HomeRepo repo;
   final SharedPreferences prefs;
 
-  ProductNotifier({required this.repo, required this.prefs})
+  HomePageNotifier({required this.repo, required this.prefs})
     : super(HomePageState.initial()) {
     loadSearchHistory();
+  }
+
+  Future<void> getCarBrands() async {
+    state = state.copyWith(apiCallStatus: .gettingCarBrandsData);
+    try {
+      final response = await repo.getCarsBrands();
+
+      return response.fold(
+        (error) {
+          state = state.copyWith(
+            errorMessage: error,
+            apiCallStatus: .gettingCarBrandsDataFaild,
+          );
+        },
+        (data) {
+          state = state.copyWith(
+            apiCallStatus: .gettingCarBrandsDataSuccess,
+            carBrandsResponseModel: data,
+          );
+        },
+      );
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: ErrorModel(
+          error: 'Something went wrong',
+          statusCode: 400,
+        ),
+        apiCallStatus: .gettingCarBrandsDataFaild,
+      );
+    }
   }
 
   Future<void> getCategoriesProductePageData({
@@ -137,6 +168,7 @@ class ProductNotifier extends StateNotifier<HomePageState> {
 class HomePageState extends Equatable {
   final HomeApiState apiCallStatus;
   final ErrorModel? errorMessage;
+  final CarBrandsResponseModel? carBrandsResponseModel;
   final HomeResponseModel? homePageData;
 
   final HomeResponseModel? carsMostSold;
@@ -148,6 +180,7 @@ class HomePageState extends Equatable {
   const HomePageState({
     this.apiCallStatus = .initial,
     this.errorMessage,
+    this.carBrandsResponseModel,
     this.homePageData,
     this.carsMostSold,
     this.carsMostLiked,
@@ -158,6 +191,7 @@ class HomePageState extends Equatable {
   const HomePageState.initial()
     : apiCallStatus = .initial,
       errorMessage = null,
+      carBrandsResponseModel = null,
       homePageData = null,
       carsMostSold = null,
       carsMostLiked = null,
@@ -167,6 +201,7 @@ class HomePageState extends Equatable {
   HomePageState copyWith({
     HomeApiState? apiCallStatus,
     ErrorModel? errorMessage,
+    CarBrandsResponseModel? carBrandsResponseModel,
     HomeResponseModel? homePageData,
     HomeResponseModel? carsMostSold,
     HomeResponseModel? carsMostLiked,
@@ -176,6 +211,8 @@ class HomePageState extends Equatable {
     return HomePageState(
       apiCallStatus: apiCallStatus ?? this.apiCallStatus,
       errorMessage: errorMessage ?? this.errorMessage,
+      carBrandsResponseModel:
+          carBrandsResponseModel ?? this.carBrandsResponseModel,
       homePageData: homePageData ?? this.homePageData,
       carsMostSold: carsMostSold ?? this.carsMostSold,
       carsMostLiked: carsMostLiked ?? this.carsMostLiked,
@@ -188,6 +225,7 @@ class HomePageState extends Equatable {
   List<Object?> get props => [
     apiCallStatus,
     errorMessage,
+    carBrandsResponseModel,
     homePageData,
     carsMostSold,
     carsMostLiked,
@@ -198,6 +236,10 @@ class HomePageState extends Equatable {
 
 enum HomeApiState {
   initial,
+
+  gettingCarBrandsData,
+  gettingCarBrandsDataFaild,
+  gettingCarBrandsDataSuccess,
   // gettingCategoryProductPage
   gettingHomePageData,
   gettingHomePageDataFaild,

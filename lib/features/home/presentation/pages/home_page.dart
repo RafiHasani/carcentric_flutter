@@ -1,7 +1,7 @@
 import 'package:carcentric/core/app_providers/app_theme_state.dart';
-import 'package:carcentric/core/constants/dummy_data.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:carcentric/core/widgets/hide_keyboard_widget.dart';
+import 'package:carcentric/features/home/presentation/providers/home_page_provider.dart';
 import 'package:carcentric/features/home/presentation/widgets/category_chip_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,12 +20,31 @@ class _StateHomePage extends ConsumerState<HomePage> {
 
   @override
   void initState() {
+    Future.microtask(() async {
+      await loadData();
+    });
     super.initState();
-    carCompanies.sort((a, b) => a.title.compareTo(b.title));
+  }
+
+  Future<void> loadData() async {
+    final futures = <Future>[];
+
+    futures.add(ref.read(homePageProvider.notifier).getCarBrands());
+
+    // futures.add(
+    //   ref
+    //       .read(productPageProvider.notifier)
+    //       .getProducteFeaturedMostSold(qeury: {'sort': 'sales'}),
+    // );
+
+    await Future.wait(futures);
   }
 
   @override
   Widget build(BuildContext context) {
+    final homeProvider = ref.watch(homePageProvider);
+    final brandList = homeProvider.carBrandsResponseModel?.data ?? [];
+
     return HideKeyboardWidget(
       onCallback: () {
         print('search called');
@@ -109,11 +128,14 @@ class _StateHomePage extends ConsumerState<HomePage> {
                   SizedBox(
                     height: 32.h,
                     child: ListView.builder(
-                      itemCount: carCompanies.length,
+                      itemCount: brandList.length,
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (context, index) {
-                        final category = carCompanies[index];
-                        return CategoryChipWidget(title: category.title);
+                        final item = brandList[index];
+                        return CategoryChipWidget(
+                          key: ValueKey(item.id),
+                          title: item.name ?? '',
+                        );
                       },
                     ),
                   ),

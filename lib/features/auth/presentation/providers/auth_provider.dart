@@ -3,7 +3,6 @@ import 'package:carcentric/core/app_providers/shared_pref_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/core/utils/error_model.dart';
-import 'package:carcentric/features/auth/data/auth_repo_impl.dart';
 import 'package:carcentric/features/auth/domain/auth_repo.dart';
 import 'package:carcentric/features/auth/domain/models/user.dart';
 import 'package:equatable/equatable.dart';
@@ -22,7 +21,7 @@ class AuthNotifier extends Notifier<AuthProviderState> {
   @override
   AuthProviderState build() {
     prefs = ref.watch(sharedPreferencesProvider);
-    repo = ref.read(authRepoImplProvider);
+    // repo = ref.read(authRepoImplProvider);
     return const AuthProviderState.initial();
   }
 
