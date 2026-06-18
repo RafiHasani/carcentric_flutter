@@ -1,11 +1,14 @@
 import 'package:carcentric/core/app_providers/app_theme_state.dart';
+import 'package:carcentric/core/app_providers/botton_nav_provider.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:carcentric/core/widgets/hide_keyboard_widget.dart';
 import 'package:carcentric/features/home/presentation/providers/home_page_provider.dart';
 import 'package:carcentric/features/home/presentation/widgets/category_chip_widget.dart';
+import 'package:carcentric/features/search/presentation/pages/search_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   static final String path = '/home';
@@ -96,32 +99,22 @@ class _StateHomePage extends ConsumerState<HomePage> {
                     ],
                   ),
 
-                  TextField(
-                    controller: searchController,
-                    maxLines: 1,
-
-                    onEditingComplete: () {
-                      if (searchController.text.isNotEmpty) {
-                        print('search called');
-                      }
+                  GestureDetector(
+                    onTap: () {
+                      context.go(SearchPage.path);
                     },
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(
-                        Icons.search_outlined,
-                        color: context.theme.primaryColor,
-                      ),
-
-                      suffixIcon: IconButton(
-                        onPressed: () {
-                          searchController.clear();
-                        },
-                        icon: Icon(
-                          Icons.clear,
+                    child: TextField(
+                      controller: searchController,
+                      enabled: false,
+                      maxLines: 1,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(
+                          Icons.search_outlined,
                           color: context.theme.primaryColor,
                         ),
-                      ),
 
-                      hintText: "Search for Car",
+                        hintText: "Search for Car",
+                      ),
                     ),
                   ),
 
@@ -134,7 +127,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
                         final item = brandList[index];
                         return CategoryChipWidget(
                           key: ValueKey(item.id),
-                          title: item.name ?? '',
+                          brand: item,
                         );
                       },
                     ),
