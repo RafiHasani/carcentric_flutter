@@ -6,19 +6,32 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CategoryChipWidget extends StatelessWidget {
   final CarBrandModel brand;
-
-  const CategoryChipWidget({super.key, required this.brand});
+  final bool isSelected;
+  const CategoryChipWidget({
+    super.key,
+    required this.brand,
+    this.isSelected = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: .symmetric(horizontal: 2.w),
+      padding: .symmetric(horizontal: 4.w),
       child: Chip(
-        backgroundColor: brand.isActive ?? false
-            ? AppColors.containerBackroundColor
-            : AppColors.containerBackroundColor,
-        label: Text(brand.name ?? '', style: context.textTheme.bodyMedium),
-        shape: RoundedRectangleBorder(borderRadius: .circular(56.r)),
+        elevation: 9,
+        backgroundColor: isSelected
+            ? AppColors.focueButtonColorLight
+            : AppColors.scaffoldBackgroundColor,
+        label: Text(
+          brand.name ?? '',
+          style: isSelected
+              ? context.textTheme.bodyMedium?.copyWith(color: Colors.black)
+              : context.textTheme.bodyMedium,
+        ),
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: AppColors.unFocuButtonColor, width: 0.5),
+          borderRadius: .circular(56.r),
+        ),
       ),
     );
   }

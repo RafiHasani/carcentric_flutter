@@ -1,4 +1,4 @@
-import 'package:carcentric/core/app_providers/app_theme_state.dart';
+import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/app_providers/shared_pref_provider.dart';
 import 'package:carcentric/core/configs/router_config.dart';
 import 'package:carcentric/core/configs/theme_data.dart';

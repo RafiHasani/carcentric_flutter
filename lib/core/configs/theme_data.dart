@@ -10,7 +10,8 @@ class AppTheme {
     primaryColorLight: AppColors.blackColor,
     primaryColor: AppColors.primaryColorLight,
     textTheme: _lightTextTheme,
-    inputDecorationTheme: _inputFormThemeLight,
+    inputDecorationTheme: inputFormThemeLight,
+    appBarTheme: appBarTheme,
   );
 
   static ThemeData get darkThemeData => ThemeData(
@@ -19,7 +20,24 @@ class AppTheme {
     unselectedWidgetColor: AppColors.unFocuButtonColor,
     primaryColor: AppColors.primaryColorDark,
     textTheme: _darkTextTheme,
-    inputDecorationTheme: _inputFormThemeDark,
+    inputDecorationTheme: inputFormThemeDark,
+    appBarTheme: appBarThemeLight,
+  );
+
+  static final AppBarTheme appBarTheme = AppBarTheme(
+    backgroundColor: AppColors.scaffoldBackgroundColorLight,
+    foregroundColor: AppColors.whiteColor,
+    surfaceTintColor: Colors.transparent,
+    scrolledUnderElevation: 0,
+    elevation: 0,
+  );
+
+  static final AppBarTheme appBarThemeLight = AppBarTheme(
+    backgroundColor: AppColors.scaffoldBackgroundColor,
+    foregroundColor: AppColors.whiteColor,
+    surfaceTintColor: Colors.transparent,
+    scrolledUnderElevation: 0,
+    elevation: 0,
   );
 
   static final TextTheme _lightTextTheme = TextTheme(
@@ -53,7 +71,7 @@ class AppTheme {
   );
 
   // input decoration Theme data
-  static InputDecorationTheme get _inputFormThemeLight => InputDecorationTheme(
+  static InputDecorationTheme get inputFormThemeLight => InputDecorationTheme(
     hintStyle: _lightTextTheme.bodySmall,
     border: OutlineInputBorder(
       borderSide: BorderSide(color: AppColors.inputBorderFocusedColorLight),
@@ -84,7 +102,7 @@ class AppTheme {
     ),
   );
 
-  static InputDecorationTheme get _inputFormThemeDark => InputDecorationTheme(
+  static InputDecorationTheme get inputFormThemeDark => InputDecorationTheme(
     hintStyle: _darkTextTheme.bodySmall,
     border: OutlineInputBorder(
       borderSide: BorderSide(color: AppColors.inputBorderFocusedColorDark),
