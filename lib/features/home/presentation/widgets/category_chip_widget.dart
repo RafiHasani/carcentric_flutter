@@ -26,7 +26,7 @@ class CategoryChipWidget extends StatelessWidget {
           brand.name ?? '',
           style: isSelected
               ? context.textTheme.bodyMedium?.copyWith(color: Colors.black)
-              : context.textTheme.bodyMedium,
+              : context.textTheme.bodyMedium?.copyWith(color: Colors.white),
         ),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: AppColors.unFocuButtonColor, width: 0.5),

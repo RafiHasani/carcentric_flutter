@@ -1,38 +1,33 @@
 import 'package:carcentric/core/constants/app_colors.dart';
-import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-class CarCentricBottomNavigation extends StatelessWidget {
+class CarCentricBottomNavigation extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
   const CarCentricBottomNavigation({super.key, required this.navigationShell});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
+      primary: true,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       body: navigationShell,
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.all(24.h),
+      bottomNavigationBar: SafeArea(
         child: Row(
-          mainAxisAlignment: .center,
           mainAxisSize: .min,
+          mainAxisAlignment: .center,
           children: [
-            ClipRRect(
-              clipBehavior: Clip.hardEdge,
-              borderRadius: .circular(56.r),
-              child: Container(
-                height: 56.h,
-                width: 0.7.sw,
-                color: context.isLightTheme
-                    ? AppColors.containerBackroundColorLight
-                    : AppColors.containerBackroundColor,
-
+            Card(
+              shape: RoundedRectangleBorder(borderRadius: .circular(56.r)),
+              color: AppColors.containerBackroundColorLight,
+              child: Padding(
+                padding: .symmetric(horizontal: 4.w, vertical: 4.h),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8.w,
                   children: [
-                    Spacer(),
                     BottomNavButtons(
                       isFocused: navigationShell.currentIndex == 0,
                       onPressed: () {
@@ -40,7 +35,6 @@ class CarCentricBottomNavigation extends StatelessWidget {
                       },
                       icon: Icons.home_outlined,
                     ),
-                    Spacer(),
                     BottomNavButtons(
                       isFocused: navigationShell.currentIndex == 1,
                       onPressed: () {
@@ -48,7 +42,7 @@ class CarCentricBottomNavigation extends StatelessWidget {
                       },
                       icon: Icons.search_outlined,
                     ),
-                    Spacer(),
+
                     BottomNavButtons(
                       isFocused: navigationShell.currentIndex == 2,
                       onPressed: () {
@@ -56,7 +50,6 @@ class CarCentricBottomNavigation extends StatelessWidget {
                       },
                       icon: Icons.map_outlined,
                     ),
-                    Spacer(),
                     BottomNavButtons(
                       isFocused: navigationShell.currentIndex == 3,
                       onPressed: () {
@@ -64,7 +57,6 @@ class CarCentricBottomNavigation extends StatelessWidget {
                       },
                       icon: Icons.person_outlined,
                     ),
-                    Spacer(),
                   ],
                 ),
               ),

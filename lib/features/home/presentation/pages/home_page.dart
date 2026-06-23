@@ -62,9 +62,12 @@ class _StateHomePage extends ConsumerState<HomePage> {
     return HideKeyboardWidget(
       onCallback: () {},
       child: Scaffold(
+        extendBody: true,
+        extendBodyBehindAppBar: true,
         body: RefreshIndicator.adaptive(
           onRefresh: () async {},
           child: SafeArea(
+            bottom: false,
             child: CustomScrollView(
               slivers: [
                 SliverAppBar(
@@ -72,13 +75,14 @@ class _StateHomePage extends ConsumerState<HomePage> {
                   floating: true,
                   titleSpacing: 0,
                   title: AppBarTitleWidget(),
-                  expandedHeight: 80.h,
+                  expandedHeight: 100.h,
                   flexibleSpace: FlexibleSpaceBar(
                     background: Padding(
                       padding: .symmetric(horizontal: 12.w),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
+                          8.verticalSpace,
                           GestureDetector(
                             onTap: () {
                               context.go(SearchPage.path);
@@ -103,7 +107,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
                   ),
                 ),
 
-                SliverToBoxAdapter(child: 16.verticalSpace),
+                SliverToBoxAdapter(child: 8.verticalSpace),
 
                 // Brands list
                 SliverToBoxAdapter(
@@ -155,6 +159,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
                           ],
                         ),
                       ),
+                      16.verticalSpace,
 
                       CarouselSlider.builder(
                         options: CarouselOptions(
@@ -181,6 +186,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
                               return CarListingWidget();
                             },
                       ),
+                      16.verticalSpace,
                     ],
                   ),
                 ),
@@ -191,6 +197,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
                     child: Divider(color: AppColors.containerBackroundColor),
                   ),
                 ),
+
                 SliverToBoxAdapter(
                   child: Column(
                     children: [
@@ -211,7 +218,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
                         ),
                       ),
 
-                      8.verticalSpace,
+                      16.verticalSpace,
                       SizedBox(
                         height: 260.h,
                         child: ListView.builder(
@@ -223,13 +230,6 @@ class _StateHomePage extends ConsumerState<HomePage> {
                         ),
                       ),
                     ],
-                  ),
-                ),
-
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: .symmetric(horizontal: 8.w),
-                    child: Divider(color: AppColors.containerBackroundColor),
                   ),
                 ),
 
