@@ -13,7 +13,6 @@ class CarCentricBottomNavigation extends ConsumerWidget {
     return Scaffold(
       primary: true,
       extendBody: true,
-      extendBodyBehindAppBar: true,
       body: navigationShell,
       bottomNavigationBar: SafeArea(
         child: Row(

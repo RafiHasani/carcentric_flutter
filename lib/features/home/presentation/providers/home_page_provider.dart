@@ -56,24 +56,21 @@ class HomePageNotifier extends StateNotifier<HomePageState> {
     }
   }
 
-  Future<void> getCategoriesProductePageData({
-    required String slug,
-    String? query,
-  }) async {
-    state = state.copyWith(apiCallStatus: .gettingHomePageData);
+  Future<void> getRecentlyAddedCars({String? query}) async {
+    state = state.copyWith(apiCallStatus: .gettingCarsRecentlyAdded);
     try {
-      final response = await repo.getCarsBySlug(slug);
+      final response = await repo.getRecentAddedCars(qeury: query);
 
       return response.fold(
         (error) {
           state = state.copyWith(
             errorMessage: error,
-            apiCallStatus: .gettingHomePageDataFaild,
+            apiCallStatus: .gettingCarsRecentlyAddedFaild,
           );
         },
         (data) {
           state = state.copyWith(
-            apiCallStatus: .gettingHomePageDataSuccess,
+            apiCallStatus: .gettingCarsRecentlyAddedSuccess,
             // homePageData: data.data,
           );
         },
@@ -84,7 +81,7 @@ class HomePageNotifier extends StateNotifier<HomePageState> {
           error: 'Something went wrong',
           statusCode: 400,
         ),
-        apiCallStatus: .gettingHomePageDataFaild,
+        apiCallStatus: .gettingCarsRecentlyAddedFaild,
       );
     }
   }
@@ -170,6 +167,7 @@ class HomePageState extends Equatable {
   final ErrorModel? errorMessage;
   final CarBrandsResponseModel? carBrandsResponseModel;
   final HomeResponseModel? homePageData;
+  final HomeResponseModel? recentlyAddedCars;
 
   final HomeResponseModel? carsMostSold;
   final HomeResponseModel? carsMostLiked;
@@ -181,6 +179,7 @@ class HomePageState extends Equatable {
     this.apiCallStatus = .initial,
     this.errorMessage,
     this.carBrandsResponseModel,
+    this.recentlyAddedCars,
     this.homePageData,
     this.carsMostSold,
     this.carsMostLiked,
@@ -193,6 +192,7 @@ class HomePageState extends Equatable {
       errorMessage = null,
       carBrandsResponseModel = null,
       homePageData = null,
+      recentlyAddedCars = null,
       carsMostSold = null,
       carsMostLiked = null,
       searchedCars = null,
@@ -203,6 +203,7 @@ class HomePageState extends Equatable {
     ErrorModel? errorMessage,
     CarBrandsResponseModel? carBrandsResponseModel,
     HomeResponseModel? homePageData,
+    HomeResponseModel? recentlyAddedCars,
     HomeResponseModel? carsMostSold,
     HomeResponseModel? carsMostLiked,
     HomeResponseModel? searchedCars,
@@ -214,6 +215,7 @@ class HomePageState extends Equatable {
       carBrandsResponseModel:
           carBrandsResponseModel ?? this.carBrandsResponseModel,
       homePageData: homePageData ?? this.homePageData,
+      recentlyAddedCars: recentlyAddedCars ?? this.recentlyAddedCars,
       carsMostSold: carsMostSold ?? this.carsMostSold,
       carsMostLiked: carsMostLiked ?? this.carsMostLiked,
       searchedCars: searchedCars ?? this.searchedCars,
@@ -227,6 +229,7 @@ class HomePageState extends Equatable {
     errorMessage,
     carBrandsResponseModel,
     homePageData,
+    recentlyAddedCars,
     carsMostSold,
     carsMostLiked,
     searchedCars,
@@ -249,6 +252,11 @@ enum HomeApiState {
   gettingCarsMostLiked,
   gettingCarsMostLikedFaild,
   gettingCarsMostLikedSuccess,
+
+  // gettingRecentlyAdded
+  gettingCarsRecentlyAdded,
+  gettingCarsRecentlyAddedFaild,
+  gettingCarsRecentlyAddedSuccess,
 
   // gettingProductMostSold
   gettingCarsMostSold,

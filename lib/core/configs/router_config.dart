@@ -47,7 +47,7 @@ final routerConfig = GoRouter(
               // bottom navigation bar.
               path: SearchPage.path,
               builder: (BuildContext context, GoRouterState state) =>
-                  const SearchPage(),
+                  SearchPage(),
               routes: [
                 // // The details screen to display stacked on navigator of the
                 // // first tab. This will cover screen A but not the application

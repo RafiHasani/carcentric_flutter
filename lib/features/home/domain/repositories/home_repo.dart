@@ -10,6 +10,8 @@ abstract class HomeRepo {
   Future<Either<ErrorModel, CarBrandsResponseModel>> getCarsBrands({
     String? qeury,
   });
-  Future<Either<ErrorModel, HomeResponseModel>> getRecentCars({String? qeury});
+  Future<Either<ErrorModel, HomeResponseModel>> getRecentAddedCars({
+    String? qeury,
+  });
   Future<Either<ErrorModel, HomeResponseModel>> getCarsBySlug(String slug);
 }

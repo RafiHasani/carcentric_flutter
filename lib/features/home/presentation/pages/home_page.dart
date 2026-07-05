@@ -65,177 +65,176 @@ class _StateHomePage extends ConsumerState<HomePage> {
         extendBody: true,
         extendBodyBehindAppBar: true,
         body: RefreshIndicator.adaptive(
-          onRefresh: () async {},
-          child: SafeArea(
-            bottom: false,
-            child: CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  pinned: true,
-                  floating: true,
-                  titleSpacing: 0,
-                  title: AppBarTitleWidget(),
-                  expandedHeight: 100.h,
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: Padding(
-                      padding: .symmetric(horizontal: 12.w),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          8.verticalSpace,
-                          GestureDetector(
-                            onTap: () {
-                              context.go(SearchPage.path);
-                            },
-                            child: TextField(
-                              controller: searchController,
-                              enabled: false,
-                              maxLines: 1,
-                              decoration: InputDecoration(
-                                prefixIcon: Icon(
-                                  Icons.search_outlined,
-                                  color: context.theme.primaryColor,
-                                ),
-
-                                hintText: "Search for Car",
+          displacement: 56.h,
+          onRefresh: () async {
+            debugPrint('Refresh called in home');
+          },
+          child: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                floating: true,
+                titleSpacing: 0,
+                title: AppBarTitleWidget(),
+                expandedHeight: 100.h,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Padding(
+                    padding: .symmetric(horizontal: 12.w),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        8.verticalSpace,
+                        GestureDetector(
+                          onTap: () {
+                            context.go(SearchPage.path);
+                          },
+                          child: TextField(
+                            controller: searchController,
+                            enabled: false,
+                            maxLines: 1,
+                            decoration: InputDecoration(
+                              prefixIcon: Icon(
+                                Icons.search_outlined,
+                                color: context.theme.primaryColor,
                               ),
+
+                              hintText: "Search for Car",
                             ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              SliverToBoxAdapter(child: 8.verticalSpace),
+
+              // Brands list
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 32.h,
+                  child: ListView.builder(
+                    itemCount: brandList.length,
+                    scrollDirection: Axis.horizontal,
+                    itemBuilder: (context, index) {
+                      final item = brandList[index];
+                      return GestureDetector(
+                        onTap: () {
+                          selectedBrandIndex.value = index;
+                        },
+                        child: ValueListenableBuilder(
+                          valueListenable: selectedBrandIndex,
+                          builder:
+                              (BuildContext context, value, Widget? child) {
+                                return BrandsChipWidget(
+                                  key: ValueKey(item.name),
+                                  brand: item,
+                                  isSelected: selectedBrandIndex.value == index,
+                                );
+                              },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    16.verticalSpace,
+                    Padding(
+                      padding: .symmetric(horizontal: 8.w),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "Recently added",
+                            style: context.textTheme.headlineMedium,
+                          ),
+                          TextButton(
+                            onPressed: () => context.go(SearchPage.path),
+                            child: Text("See All"),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ),
+                    16.verticalSpace,
 
-                SliverToBoxAdapter(child: 8.verticalSpace),
-
-                // Brands list
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 32.h,
-                    child: ListView.builder(
-                      itemCount: brandList.length,
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (context, index) {
-                        final item = brandList[index];
-                        return GestureDetector(
-                          onTap: () {
-                            selectedBrandIndex.value = index;
-                          },
-                          child: ValueListenableBuilder(
-                            valueListenable: selectedBrandIndex,
-                            builder:
-                                (BuildContext context, value, Widget? child) {
-                                  return CategoryChipWidget(
-                                    key: ValueKey(item.name),
-                                    brand: item,
-                                    isSelected:
-                                        selectedBrandIndex.value == index,
-                                  );
-                                },
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-
-                SliverToBoxAdapter(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: .symmetric(horizontal: 8.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Recently added",
-                              style: context.textTheme.headlineMedium,
-                            ),
-                            TextButton(
-                              onPressed: () {},
-                              child: Text("See All"),
-                            ),
-                          ],
-                        ),
-                      ),
-                      16.verticalSpace,
-
-                      CarouselSlider.builder(
-                        options: CarouselOptions(
-                          height: 260.h,
-                          aspectRatio: 16 / 9,
-                          viewportFraction: 0.6,
-                          initialPage: 10,
-                          enableInfiniteScroll: true,
-                          reverse: false,
-                          autoPlay: false,
-                          autoPlayInterval: Duration(seconds: 3),
-                          autoPlayAnimationDuration: Duration(
-                            milliseconds: 800,
-                          ),
-                          autoPlayCurve: Curves.fastOutSlowIn,
-                          enlargeCenterPage: true,
-                          enlargeFactor: 0.2,
-                          onPageChanged: (index, reason) {},
-                          scrollDirection: Axis.horizontal,
-                        ),
-                        itemCount: 20,
-                        itemBuilder:
-                            (BuildContext context, int index, int realIndex) {
-                              return CarListingWidget();
-                            },
-                      ),
-                      16.verticalSpace,
-                    ],
-                  ),
-                ),
-
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: .symmetric(horizontal: 8.w),
-                    child: Divider(color: AppColors.containerBackroundColor),
-                  ),
-                ),
-
-                SliverToBoxAdapter(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: .symmetric(horizontal: 8.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Popular Car",
-                              style: context.textTheme.headlineMedium,
-                            ),
-                            TextButton(
-                              onPressed: () {},
-                              child: Text("See All"),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      16.verticalSpace,
-                      SizedBox(
+                    CarouselSlider.builder(
+                      options: CarouselOptions(
                         height: 260.h,
-                        child: ListView.builder(
-                          scrollDirection: .horizontal,
-                          itemCount: 20,
-                          itemBuilder: (context, index) {
+                        aspectRatio: 16 / 9,
+                        viewportFraction: 0.6,
+                        initialPage: 10,
+                        enableInfiniteScroll: true,
+                        reverse: false,
+                        autoPlay: false,
+                        autoPlayInterval: Duration(seconds: 3),
+                        autoPlayAnimationDuration: Duration(milliseconds: 800),
+                        autoPlayCurve: Curves.fastOutSlowIn,
+                        enlargeCenterPage: true,
+                        enlargeFactor: 0.2,
+                        onPageChanged: (index, reason) {},
+                        scrollDirection: Axis.horizontal,
+                      ),
+                      itemCount: 20,
+                      itemBuilder:
+                          (BuildContext context, int index, int realIndex) {
                             return CarListingWidget();
                           },
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                    16.verticalSpace,
+                  ],
                 ),
+              ),
 
-                SliverToBoxAdapter(child: 60.verticalSpace),
-              ],
-            ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: .symmetric(horizontal: 8.w),
+                  child: Divider(color: AppColors.containerBackroundColor),
+                ),
+              ),
+
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: .symmetric(horizontal: 8.w),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "Popular Car",
+                            style: context.textTheme.headlineMedium,
+                          ),
+                          TextButton(
+                            onPressed: () => context.go(SearchPage.path),
+                            child: Text("See All"),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    16.verticalSpace,
+                    SizedBox(
+                      height: 260.h,
+                      child: ListView.builder(
+                        scrollDirection: .horizontal,
+                        itemCount: 20,
+                        itemBuilder: (context, index) {
+                          return CarListingWidget();
+                        },
+                      ),
+                    ),
+                    24.verticalSpace,
+                  ],
+                ),
+              ),
+
+              SliverToBoxAdapter(child: 60.verticalSpace),
+            ],
           ),
         ),
       ),

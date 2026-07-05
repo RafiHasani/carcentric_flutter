@@ -4,10 +4,10 @@ import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class CategoryChipWidget extends StatelessWidget {
+class BrandsChipWidget extends StatelessWidget {
   final CarBrandModel brand;
   final bool isSelected;
-  const CategoryChipWidget({
+  const BrandsChipWidget({
     super.key,
     required this.brand,
     this.isSelected = false,

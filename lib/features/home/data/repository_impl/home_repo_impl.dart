@@ -54,4 +54,12 @@ class HomeRepoImpl implements HomeRepo {
       return Left(e.error as ErrorModel);
     }
   }
+
+  @override
+  Future<Either<ErrorModel, HomeResponseModel>> getRecentAddedCars({
+    String? qeury,
+  }) {
+    // TODO: implement getRecentAddedCars
+    throw UnimplementedError();
+  }
 }
