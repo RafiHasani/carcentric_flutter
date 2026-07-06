@@ -1,5 +1,5 @@
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
-import 'package:carcentric/features/home/presentation/widgets/car_listing_widget.dart';
+import 'package:carcentric/features/search/presentation/widgets/search_page_card_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,7 +13,7 @@ class SearchPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.read(appThemeDataProvider);
+    final theme = ref.watch(appThemeDataProvider);
     return Scaffold(
       extendBody: true,
       body: SafeArea(
@@ -39,7 +39,7 @@ class SearchPage extends ConsumerWidget {
                 child: GridView.builder(
                   itemCount: 20,
                   itemBuilder: (context, index) {
-                    return CarListingWidget();
+                    return SearchPageCardWidget();
                   },
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,

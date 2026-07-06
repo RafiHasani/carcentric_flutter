@@ -67,9 +67,9 @@
 //   }
 
 //   @override
-//   Future<Either<ErrorModel, UpdateResponseModel>> getAuthedUser() async {
+//   Future<Either<ErrorModel, UpdateResponseModel>> getAuthedUserModel() async {
 //     try {
-//       final response = await dio.get(Endpoints.getAuthedUser);
+//       final response = await dio.get(Endpoints.getAuthedUserModel);
 
 //       if (response.statusCode == 200) {
 //         final authResponseModel = UpdateResponseModel.fromJson(response.data);
@@ -164,7 +164,7 @@
 //   Future<Either<ErrorModel, AuthResponseModel>> register({
 //     required String name,
 //     required String lastname,
-//     required String username,
+//     required String UserModelname,
 //     required String password,
 //     required String passwordConfirmation,
 //   }) async {
@@ -172,7 +172,7 @@
 //       final body = {
 //         "name": name,
 //         "last_name": lastname,
-//         "username": username,
+//         "UserModelname": UserModelname,
 //         "password": password,
 //         "password_confirmation": passwordConfirmation,
 //       };
@@ -195,15 +195,15 @@
 //   }
 
 //   @override
-//   Future<Either<ErrorModel, AuthResponseModel>> loginWithUsernamePassword({
-//     required String username,
+//   Future<Either<ErrorModel, AuthResponseModel>> loginWithUserModelnamePassword({
+//     required String UserModelname,
 //     required String password,
 //   }) async {
 //     try {
-//       final body = {"username": username, "password": password};
+//       final body = {"UserModelname": UserModelname, "password": password};
 
 //       final response = await dio.post(
-//         Endpoints.loginWithUsernamePassword,
+//         Endpoints.loginWithUserModelnamePassword,
 //         data: body,
 //       );
 

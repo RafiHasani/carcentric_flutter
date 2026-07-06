@@ -1,17 +1,17 @@
-import 'package:carcentric/features/auth/domain/models/user.dart';
+import 'package:carcentric/core/models/user_model.dart';
 
 class AuthResponseModel {
-  final User? user;
+  final UserModel? user;
   final String? token;
 
   AuthResponseModel({this.user, this.token});
 
-  AuthResponseModel copyWith({User? data, String? token}) =>
+  AuthResponseModel copyWith({UserModel? data, String? token}) =>
       AuthResponseModel(user: user ?? user, token: token ?? this.token);
 
   factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
     return AuthResponseModel(
-      user: User.fromJson(json['user']),
+      user: UserModel.fromJson(json['user']),
       token: json['token'],
     );
   }
@@ -22,15 +22,15 @@ class AuthResponseModel {
 }
 
 class UpdateResponseModel {
-  final User? user;
+  final UserModel? user;
 
   UpdateResponseModel({this.user});
 
-  UpdateResponseModel copyWith({User? data, String? token}) =>
+  UpdateResponseModel copyWith({UserModel? data, String? token}) =>
       UpdateResponseModel(user: user ?? user);
 
   factory UpdateResponseModel.fromJson(Map<String, dynamic> json) {
-    return UpdateResponseModel(user: User.fromJson(json['data']));
+    return UpdateResponseModel(user: UserModel.fromJson(json['data']));
   }
 
   Map<String, dynamic> toJson() {

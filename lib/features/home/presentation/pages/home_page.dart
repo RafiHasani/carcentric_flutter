@@ -1,6 +1,8 @@
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/models/car_brand_model.dart';
+import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:carcentric/core/widgets/hide_keyboard_widget.dart';
 import 'package:carcentric/features/home/presentation/providers/home_page_provider.dart';
@@ -41,23 +43,26 @@ class _StateHomePage extends ConsumerState<HomePage> {
 
   Future<void> loadData() async {
     final futures = <Future>[];
+    final provider = ref.read(homePageProvider.notifier);
 
-    futures.add(ref.read(homePageProvider.notifier).getCarBrands());
+    futures.add(provider.getCarBrands());
 
-    // futures.add(
-    //   ref
-    //       .read(productPageProvider.notifier)
-    //       .getProducteFeaturedMostSold(qeury: {'sort': 'sales'}),
-    // );
+    futures.add(
+      provider.getRecentlyAddedCars(query: CarBrandModel(name: 'all')),
+    );
 
     await Future.wait(futures);
   }
 
+  getRecentlyAddedCarsByBrand(CarBrandModel brand) {
+    ref.read(homePageProvider.notifier).getRecentlyAddedCars(query: brand);
+  }
+
   @override
   Widget build(BuildContext context) {
-    ref.watch(appThemeDataProvider);
     final homeProvider = ref.watch(homePageProvider);
     final brandList = homeProvider.carBrandsResponseModel?.data ?? [];
+    final recentlyAddedCars = homeProvider.recentlyAddedCars?.data?.data ?? [];
 
     return HideKeyboardWidget(
       onCallback: () {},
@@ -122,6 +127,8 @@ class _StateHomePage extends ConsumerState<HomePage> {
                       return GestureDetector(
                         onTap: () {
                           selectedBrandIndex.value = index;
+                          final brand = brandList[index];
+                          getRecentlyAddedCarsByBrand(brand);
                         },
                         child: ValueListenableBuilder(
                           valueListenable: selectedBrandIndex,
@@ -164,10 +171,9 @@ class _StateHomePage extends ConsumerState<HomePage> {
 
                     CarouselSlider.builder(
                       options: CarouselOptions(
-                        height: 260.h,
+                        height: 300.h,
                         aspectRatio: 16 / 9,
                         viewportFraction: 0.6,
-                        initialPage: 10,
                         enableInfiniteScroll: true,
                         reverse: false,
                         autoPlay: false,
@@ -175,14 +181,15 @@ class _StateHomePage extends ConsumerState<HomePage> {
                         autoPlayAnimationDuration: Duration(milliseconds: 800),
                         autoPlayCurve: Curves.fastOutSlowIn,
                         enlargeCenterPage: true,
-                        enlargeFactor: 0.2,
+                        enlargeFactor: 0.15,
                         onPageChanged: (index, reason) {},
                         scrollDirection: Axis.horizontal,
                       ),
-                      itemCount: 20,
+                      itemCount: recentlyAddedCars.length,
                       itemBuilder:
                           (BuildContext context, int index, int realIndex) {
-                            return CarListingWidget();
+                            final item = recentlyAddedCars[index];
+                            return CarListingWidget(item: item);
                           },
                     ),
                     16.verticalSpace,
@@ -190,49 +197,52 @@ class _StateHomePage extends ConsumerState<HomePage> {
                 ),
               ),
 
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: .symmetric(horizontal: 8.w),
-                  child: Divider(color: AppColors.containerBackroundColor),
-                ),
-              ),
+              // SliverToBoxAdapter(
+              //   child: Padding(
+              //     padding: .symmetric(horizontal: 8.w),
+              //     child: Divider(color: AppColors.containerBackroundColor),
+              //   ),
+              // ),
 
-              SliverToBoxAdapter(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: .symmetric(horizontal: 8.w),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            "Popular Car",
-                            style: context.textTheme.headlineMedium,
-                          ),
-                          TextButton(
-                            onPressed: () => context.go(SearchPage.path),
-                            child: Text("See All"),
-                          ),
-                        ],
-                      ),
-                    ),
+              // SliverToBoxAdapter(
+              //   child: Column(
+              //     children: [
+              //       Padding(
+              //         padding: .symmetric(horizontal: 8.w),
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //           children: [
+              //             Text(
+              //               "Popular Car",
+              //               style: context.textTheme.headlineMedium,
+              //             ),
+              //             TextButton(
+              //               onPressed: () => context.go(SearchPage.path),
+              //               child: Text("See All"),
+              //             ),
+              //           ],
+              //         ),
+              //       ),
 
-                    16.verticalSpace,
-                    SizedBox(
-                      height: 260.h,
-                      child: ListView.builder(
-                        scrollDirection: .horizontal,
-                        itemCount: 20,
-                        itemBuilder: (context, index) {
-                          return CarListingWidget();
-                        },
-                      ),
-                    ),
-                    24.verticalSpace,
-                  ],
-                ),
-              ),
-
+              //       16.verticalSpace,
+              //       SizedBox(
+              //         height: 260.h,
+              //         child: ListView.builder(
+              //           scrollDirection: .horizontal,
+              //           itemCount: 20,
+              //           padding: .symmetric(horizontal: 4.w),
+              //           itemBuilder: (context, index) {
+              //             return Padding(
+              //               padding: .symmetric(horizontal: 4.w),
+              //               child: CarListingWidget(item: CarModel()),
+              //             );
+              //           },
+              //         ),
+              //       ),
+              //       24.verticalSpace,
+              //     ],
+              //   ),
+              // ),
               SliverToBoxAdapter(child: 60.verticalSpace),
             ],
           ),
@@ -247,6 +257,7 @@ class AppBarTitleWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(appThemeDataProvider);
     return Padding(
       padding: .symmetric(horizontal: 16.w),
       child: Row(
@@ -257,8 +268,7 @@ class AppBarTitleWidget extends ConsumerWidget {
             spacing: 8.w,
             children: [
               CircleAvatar(
-                backgroundColor: Colors.white,
-                radius: 16.r,
+                radius: 20.r,
                 backgroundImage: Image.asset('assets/images/profile.png').image,
               ),
 
@@ -266,18 +276,8 @@ class AppBarTitleWidget extends ConsumerWidget {
                 crossAxisAlignment: .start,
                 mainAxisAlignment: .center,
                 children: [
-                  Text(
-                    "Good morning",
-                    style: context.theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 9.sp,
-                    ),
-                  ),
-                  Text(
-                    "Mohammad Rafi",
-                    style: context.theme.textTheme.titleMedium?.copyWith(
-                      fontSize: 12.sp,
-                    ),
-                  ),
+                  Text("Good morning", style: theme.textTheme.bodySmall),
+                  Text("Mohammad Rafi", style: theme.textTheme.titleMedium),
                 ],
               ),
             ],

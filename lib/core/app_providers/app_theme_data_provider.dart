@@ -1,7 +1,7 @@
 import 'package:carcentric/core/app_providers/app_language_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
+import 'package:carcentric/core/configs/theme_data.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
-import 'package:carcentric/core/constants/text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,71 +21,8 @@ final appThemeDataProvider = Provider<ThemeData>((ref) {
     primaryColor: AppColors.primaryColorLight,
     brightness: brightness == .light ? .dark : .light,
     fontFamily: fontFamily,
-
-    textTheme: TextTheme(
-      displayLarge: TextStyles.textStyleDisplayLarge.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 32,
-      ),
-      displayMedium: TextStyles.textStyleDisplayMedium.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 28,
-      ),
-      displaySmall: TextStyles.textStyleDisplaySmall.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 24,
-      ),
-
-      headlineLarge: TextStyles.textStyleHeadlineLarge.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 22,
-      ),
-      headlineMedium: TextStyles.textStyleHeadlineMedium.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 20,
-      ),
-      headlineSmall: TextStyles.textStyleHeadlineSmall.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 18,
-      ),
-
-      titleLarge: TextStyles.textStyleTitleLarge.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 16,
-      ),
-      titleMedium: TextStyles.textStyleTitleMedium.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 14,
-      ),
-      titleSmall: TextStyles.textStyleTitleSmall.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 12,
-      ),
-
-      bodyLarge: TextStyles.textStyleBodyLarge.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 14,
-      ),
-      bodyMedium: TextStyles.textStyleBodyMedium.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 12,
-      ),
-      bodySmall: TextStyles.textStyleBodySmall.copyWith(
-        fontFamily: fontFamily,
-        color: AppColors.lightThemeTextColor,
-        fontSize: 10,
-      ),
-    ),
+    textTheme: brightness == .light
+        ? AppTheme.lightThemeData.textTheme
+        : AppTheme.darkThemeData.textTheme,
   );
 });

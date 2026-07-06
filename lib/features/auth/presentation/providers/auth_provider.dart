@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:carcentric/core/app_providers/shared_pref_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/contants.dart';
+import 'package:carcentric/core/models/user_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/features/auth/domain/auth_repo.dart';
-import 'package:carcentric/features/auth/domain/models/user.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -241,12 +241,15 @@ class AuthNotifier extends Notifier<AuthProviderState> {
     }
   }
 
-  Future<void> storeToLocal({required User user, required String token}) async {
+  Future<void> storeToLocal({
+    required UserModel user,
+    required String token,
+  }) async {
     await storeAuthinLocalStorage(token, user);
   }
 
   Future<void> changeStateToAuth({
-    required User user,
+    required UserModel user,
     required String token,
   }) async {
     await storeAuthinLocalStorage(token, user);
@@ -259,7 +262,7 @@ class AuthNotifier extends Notifier<AuthProviderState> {
     );
   }
 
-  Future<void> storeAuthinLocalStorage(String authToken, User user) async {
+  Future<void> storeAuthinLocalStorage(String authToken, UserModel user) async {
     await prefs?.setString(Constants.authToken, authToken);
 
     final userMap = user.toJson();
@@ -275,7 +278,7 @@ class AuthNotifier extends Notifier<AuthProviderState> {
 
     if (json != null && token != null) {
       final userMap = jsonDecode(json);
-      final user = User.fromJson(userMap);
+      final user = UserModel.fromJson(userMap);
 
       Appconfig().user = user;
       Appconfig().token = token;
@@ -347,7 +350,7 @@ class AuthNotifier extends Notifier<AuthProviderState> {
 
 class AuthProviderState extends Equatable {
   final String? authToken;
-  final User? user;
+  final UserModel? user;
   final bool isAuthenticated;
   final AuthState authState;
   final ErrorModel? errorMessage;
@@ -369,7 +372,7 @@ class AuthProviderState extends Equatable {
 
   AuthProviderState copyWith({
     String? authToken,
-    User? user,
+    UserModel? user,
     bool? isAuthenticated,
     AuthState? authState,
     ErrorModel? errorMessage,

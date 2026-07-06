@@ -1,9 +1,10 @@
 import 'package:carcentric/core/app_providers/shared_pref_provider.dart';
 import 'package:carcentric/core/constants/contants.dart';
+import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/features/home/data/repository_impl/home_repo_impl.dart';
 import 'package:carcentric/features/home/domain/models/car_brands_response_model.dart';
-import 'package:carcentric/features/home/domain/models/car_response_model.dart';
+import 'package:carcentric/features/home/domain/models/home_response_model.dart';
 import 'package:carcentric/features/home/domain/repositories/home_repo.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -56,10 +57,10 @@ class HomePageNotifier extends StateNotifier<HomePageState> {
     }
   }
 
-  Future<void> getRecentlyAddedCars({String? query}) async {
+  Future<void> getRecentlyAddedCars({CarBrandModel? query}) async {
     state = state.copyWith(apiCallStatus: .gettingCarsRecentlyAdded);
     try {
-      final response = await repo.getRecentAddedCars(qeury: query);
+      final response = await repo.getRecentAddedCars(qeury: query?.name ?? '');
 
       return response.fold(
         (error) {
@@ -71,7 +72,7 @@ class HomePageNotifier extends StateNotifier<HomePageState> {
         (data) {
           state = state.copyWith(
             apiCallStatus: .gettingCarsRecentlyAddedSuccess,
-            // homePageData: data.data,
+            recentlyAddedCars: data,
           );
         },
       );

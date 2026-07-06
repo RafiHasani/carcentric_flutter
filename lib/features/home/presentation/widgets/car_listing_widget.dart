@@ -2,12 +2,15 @@ import 'dart:ui';
 
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/models/car_model.dart';
+import 'package:carcentric/core/widgets/cache_network_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CarListingWidget extends ConsumerWidget {
-  const CarListingWidget({super.key});
+  CarModel item;
+  CarListingWidget({super.key, required this.item});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,7 +27,10 @@ class CarListingWidget extends ConsumerWidget {
             SizedBox(
               height: 260.h,
               width: 200.w,
-              child: Image.asset('assets/images/3.jpg', fit: .cover),
+              child: CachedNetworkImageWidget(
+                image: item.images?.first,
+                fit: .cover,
+              ),
             ),
 
             Padding(
@@ -39,7 +45,7 @@ class CarListingWidget extends ConsumerWidget {
                         padding: .symmetric(horizontal: 4.w),
                         decoration: BoxDecoration(
                           borderRadius: .circular(24.r),
-                          color: Colors.white.withAlpha(50),
+                          color: Colors.grey.withAlpha(200),
                         ),
                         child: ImageFiltered(
                           imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 10),
@@ -57,11 +63,11 @@ class CarListingWidget extends ConsumerWidget {
                               crossAxisAlignment: .center,
                               mainAxisAlignment: .center,
                               children: [
-                                Icon(
-                                  Icons.currency_exchange_outlined,
-                                  color: AppColors.whiteColor,
+                                Icon(Icons.currency_exchange_outlined),
+                                Text(
+                                  '${item.pricePerDay} \$/d',
+                                  style: theme.textTheme.bodySmall,
                                 ),
-                                Text('20 \$/h'),
                               ],
                             ),
 
@@ -70,11 +76,8 @@ class CarListingWidget extends ConsumerWidget {
                               crossAxisAlignment: .center,
                               mainAxisAlignment: .center,
                               children: [
-                                Icon(
-                                  Icons.speed_outlined,
-                                  color: AppColors.whiteColor,
-                                ),
-                                Text('400 m'),
+                                Icon(Icons.location_on_outlined),
+                                Text('400 m', style: theme.textTheme.bodySmall),
                               ],
                             ),
                           ],
@@ -86,15 +89,16 @@ class CarListingWidget extends ConsumerWidget {
                     padding: .only(left: 8.w, right: 4.w),
                     decoration: BoxDecoration(
                       borderRadius: .circular(24.r),
-                      color: AppColors.containerBackroundColor.withAlpha(150),
+                      color: AppColors.containerBackroundColor.withAlpha(200),
                     ),
                     child: Row(
                       mainAxisAlignment: .spaceBetween,
                       children: [
-                        Text(
-                          'Toyota sedan 2026',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppColors.whiteColor,
+                        Expanded(
+                          child: Text(
+                            '${item.title}',
+                            overflow: .ellipsis,
+                            style: theme.textTheme.bodySmall,
                           ),
                         ),
                         IconButton.filled(

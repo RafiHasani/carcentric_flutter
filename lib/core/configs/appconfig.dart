@@ -1,4 +1,4 @@
-import 'package:carcentric/features/auth/domain/models/user.dart';
+import 'package:carcentric/core/models/user_model.dart';
 
 class Appconfig {
   static final Appconfig _singleton = Appconfig._internal();
@@ -11,7 +11,7 @@ class Appconfig {
   final String baseUrl = 'http://localhost:3000';
 
   String? token;
-  User? user;
+  UserModel? user;
   List<String> searchedProducts = [];
 
   String? appLang;

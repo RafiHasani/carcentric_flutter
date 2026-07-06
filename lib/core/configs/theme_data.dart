@@ -12,6 +12,7 @@ class AppTheme {
     textTheme: _lightTextTheme,
     inputDecorationTheme: inputFormThemeLight,
     appBarTheme: appBarTheme,
+    iconTheme: const IconThemeData(color: Colors.black, size: 20),
   );
 
   static ThemeData get darkThemeData => ThemeData(
@@ -22,6 +23,7 @@ class AppTheme {
     textTheme: _darkTextTheme,
     inputDecorationTheme: inputFormThemeDark,
     appBarTheme: appBarThemeLight,
+    iconTheme: const IconThemeData(color: Colors.white, size: 20),
   );
 
   static final AppBarTheme appBarTheme = AppBarTheme(
