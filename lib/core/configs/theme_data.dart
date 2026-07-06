@@ -13,6 +13,7 @@ class AppTheme {
     inputDecorationTheme: inputFormThemeLight,
     appBarTheme: appBarTheme,
     iconTheme: const IconThemeData(color: Colors.black, size: 20),
+    iconButtonTheme: _iconButtonTheme,
   );
 
   static ThemeData get darkThemeData => ThemeData(
@@ -24,6 +25,7 @@ class AppTheme {
     inputDecorationTheme: inputFormThemeDark,
     appBarTheme: appBarThemeLight,
     iconTheme: const IconThemeData(color: Colors.white, size: 20),
+    iconButtonTheme: _iconButtonThemeDark,
   );
 
   static final AppBarTheme appBarTheme = AppBarTheme(
@@ -132,6 +134,21 @@ class AppTheme {
     disabledBorder: OutlineInputBorder(
       borderSide: BorderSide(color: Colors.grey.shade700),
       borderRadius: BorderRadius.all(Radius.circular(56.0)),
+    ),
+  );
+
+  static final IconButtonThemeData _iconButtonTheme = IconButtonThemeData(
+    style: IconButton.styleFrom(
+      foregroundColor: AppColors.blackColor,
+
+      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(56)),
+    ),
+  );
+
+  static final IconButtonThemeData _iconButtonThemeDark = IconButtonThemeData(
+    style: IconButton.styleFrom(
+      foregroundColor: AppColors.whiteColor,
+      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(56)),
     ),
   );
 }

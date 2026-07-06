@@ -2,7 +2,6 @@ import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/models/car_brand_model.dart';
-import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:carcentric/core/widgets/hide_keyboard_widget.dart';
 import 'package:carcentric/features/home/presentation/providers/home_page_provider.dart';
@@ -283,11 +282,24 @@ class AppBarTitleWidget extends ConsumerWidget {
             ],
           ),
 
-          IconButton.outlined(
-            onPressed: () {
-              ref.read(appThemeProvider.notifier).toggleTheme();
-            },
-            icon: Icon(Icons.notifications_on_outlined),
+          Row(
+            children: [
+              IconButton.outlined(
+                onPressed: () {
+                  ref.read(appThemeProvider.notifier).toggleTheme();
+                },
+                icon: Icon(Icons.notifications_on_outlined),
+              ),
+
+              IconButton.outlined(
+                onPressed: () {
+                  ref.read(appThemeProvider.notifier).toggleTheme();
+                },
+                icon: Row(
+                  children: [Icon(Icons.car_rental_outlined), Icon(Icons.add)],
+                ),
+              ),
+            ],
           ),
         ],
       ),
