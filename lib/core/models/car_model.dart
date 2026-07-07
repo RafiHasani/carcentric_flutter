@@ -40,13 +40,13 @@ class CarModel {
     brand = json['brand'];
     model = json['model'];
     year = json['year'];
-    pricePerDay = json['pricePerDay'];
+    pricePerDay = json['price'];
     type = json['type'];
     address = json['address'] != null
         ? Address.fromJson(json['address'])
         : null;
     isAvailable = json['isAvailable'];
-    images = json['images'].cast<String>();
+    images = json['images']?.cast<String>().toList() ?? [];
     ownerId = json['ownerId'];
     owner = json['owner'] != null ? UserModel.fromJson(json['owner']) : null;
     createdAt = json['createdAt'];

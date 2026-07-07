@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:carcentric/core/app_providers/app_language_provider.dart';
 import 'package:carcentric/core/app_providers/network_stats_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
-import 'package:carcentric/features/auth/presentation/providers/auth_provider.dart';
+import 'package:carcentric/presentation/providers/auth_provider.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

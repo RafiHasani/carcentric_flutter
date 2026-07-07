@@ -1,8 +1,8 @@
 import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
-import 'package:carcentric/features/home/presentation/pages/home_page.dart';
-import 'package:carcentric/features/map/presentation/pages/map_page.dart';
-import 'package:carcentric/features/profile/presentation/pages/profile_page.dart';
-import 'package:carcentric/features/search/presentation/pages/search_page.dart';
+import 'package:carcentric/presentation/pages/home_page.dart';
+import 'package:carcentric/presentation/pages/map_page.dart';
+import 'package:carcentric/presentation/pages/profile_page.dart';
+import 'package:carcentric/presentation/pages/search_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
