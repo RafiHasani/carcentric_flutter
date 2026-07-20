@@ -2,7 +2,7 @@ import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
-import 'package:carcentric/core/widgets/hide_keyboard_widget.dart';
+import 'package:carcentric/presentation/widgets/hide_keyboard_widget.dart';
 import 'package:carcentric/presentation/pages/search_page.dart';
 import 'package:carcentric/presentation/providers/home_provider.dart';
 import 'package:carcentric/presentation/widgets/car_listing_widget.dart';

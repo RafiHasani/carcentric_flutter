@@ -1,4 +1,6 @@
 import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
+import 'package:carcentric/core/models/car_model.dart';
+import 'package:carcentric/presentation/pages/car_details_page.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/pages/map_page.dart';
 import 'package:carcentric/presentation/pages/profile_page.dart';
@@ -27,14 +29,14 @@ final routerConfig = GoRouter(
               builder: (BuildContext context, GoRouterState state) =>
                   const HomePage(),
               routes: [
-                // // The details screen to display stacked on navigator of the
-                // // first tab. This will cover screen A but not the application
-                // // shell (bottom navigation bar).
-                // GoRoute(
-                //   path: 'details',
-                //   builder: (BuildContext context, GoRouterState state) =>
-                //       const DetailsScreen(label: 'A'),
-                // ),
+                GoRoute(
+                  parentNavigatorKey: _rootNavigatorKey,
+                  path: CarDetailsPage.path,
+                  builder: (BuildContext context, GoRouterState state) {
+                    final car = state.extra as CarModel;
+                    return CarDetailsPage(car: car);
+                  },
+                ),
               ],
             ),
           ],
@@ -106,5 +108,16 @@ final routerConfig = GoRouter(
         ),
       ],
     ),
+    ...routes,
   ],
 );
+
+final routes = [
+  GoRoute(
+    path: CarDetailsPage.path,
+    builder: (context, state) {
+      final car = state.extra as CarModel;
+      return CarDetailsPage(car: car);
+    },
+  ),
+];

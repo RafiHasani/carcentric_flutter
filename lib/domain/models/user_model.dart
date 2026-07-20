@@ -3,7 +3,7 @@ import 'package:carcentric/core/models/address_model.dart';
 class Owner {
   String? id;
   String? name;
-  String? UserModelname;
+  String? username;
   String? password;
   String? role;
   String? avatar;
@@ -15,7 +15,7 @@ class Owner {
   Owner({
     this.id,
     this.name,
-    this.UserModelname,
+    this.username,
     this.password,
     this.role,
     this.avatar,
@@ -28,7 +28,7 @@ class Owner {
   Owner.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     name = json['name'];
-    UserModelname = json['UserModelname'];
+    username = json['username'];
     password = json['password'];
     role = json['role'];
     avatar = json['avatar'];
@@ -44,7 +44,7 @@ class Owner {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
     data['name'] = name;
-    data['UserModelname'] = UserModelname;
+    data['username'] = username;
     data['password'] = password;
     data['role'] = role;
     data['avatar'] = avatar;

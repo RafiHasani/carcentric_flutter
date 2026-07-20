@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/models/car_model.dart';
-import 'package:carcentric/core/widgets/cache_network_image_widget.dart';
+import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -25,7 +25,7 @@ class SearchPageCardWidget extends ConsumerWidget {
             height: 260.h,
             width: 200.w,
             child: CachedNetworkImageWidget(
-              image: (item.images != null && item.images?.length != 0)
+              image: (item.images != null && (item.images ?? []).isNotEmpty)
                   ? item.images?.first
                   : 'assets/images/1.jpg',
               fit: .cover,
