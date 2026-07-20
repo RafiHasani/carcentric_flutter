@@ -7,9 +7,8 @@ class TestKeys {
 
   static const String userHomePath = '/home';
 
-  static const String userbottomNavigationBarkey =
-      'UserModelbottomnavigationbarkey';
+  static const String userbottomNavigationBarkey = 'Userbottomnavigationbarkey';
   static const String userbottomNavigationBarSettingskey =
-      'UserModelbottomnavigationbarsettingskey';
+      'Userbottomnavigationbarsettingskey';
   static const String gotoLoginpage = 'gotoLogin';
 }
