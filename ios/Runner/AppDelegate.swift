@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import GoogleMaps
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -11,6 +12,7 @@ import UIKit
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+     GMSServices.provideAPIKey("AIzaSyAL2JUloSw-XtUviH6T7V7ztfmX0d3g3T4")
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
 }

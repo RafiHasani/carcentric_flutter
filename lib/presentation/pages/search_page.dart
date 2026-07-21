@@ -75,11 +75,13 @@ class SearchPageState extends ConsumerState<SearchPage> {
                   8.verticalSpace,
 
                   searchedCars.isEmpty
-                      ? Center(
-                          heightFactor: 20,
-                          child: Text(
-                            textAlign: .center,
-                            " No item to show! \n type something in searchbar ",
+                      ? Expanded(
+                          child: Center(
+                            heightFactor: 20,
+                            child: Text(
+                              textAlign: .center,
+                              " No item to show! \n type something in searchbar ",
+                            ),
                           ),
                         )
                       : Expanded(
