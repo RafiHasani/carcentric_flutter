@@ -1,6 +1,5 @@
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/models/car_model.dart';
-import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

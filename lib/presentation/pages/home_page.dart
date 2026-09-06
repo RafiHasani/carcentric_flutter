@@ -1,5 +1,3 @@
-import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
-import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:carcentric/presentation/widgets/hide_keyboard_widget.dart';
@@ -7,6 +5,7 @@ import 'package:carcentric/presentation/pages/search_page.dart';
 import 'package:carcentric/presentation/providers/home_provider.dart';
 import 'package:carcentric/presentation/widgets/car_listing_widget.dart';
 import 'package:carcentric/presentation/widgets/category_chip_widget.dart';
+import 'package:carcentric/presentation/widgets/home_page_appbar_widget.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,7 +78,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
                 pinned: true,
                 floating: true,
                 titleSpacing: 0,
-                title: AppBarTitleWidget(),
+                title: HomePageAppbarWidget(),
                 expandedHeight: 100.h,
                 flexibleSpace: FlexibleSpaceBar(
                   background: Padding(
@@ -246,62 +245,6 @@ class _StateHomePage extends ConsumerState<HomePage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class AppBarTitleWidget extends ConsumerWidget {
-  const AppBarTitleWidget({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.watch(appThemeDataProvider);
-    return Padding(
-      padding: .symmetric(horizontal: 16.w),
-      child: Row(
-        mainAxisAlignment: .spaceBetween,
-        crossAxisAlignment: .center,
-        children: [
-          Row(
-            spacing: 8.w,
-            children: [
-              CircleAvatar(
-                radius: 20.r,
-                backgroundImage: Image.asset('assets/images/profile.png').image,
-              ),
-
-              Column(
-                crossAxisAlignment: .start,
-                mainAxisAlignment: .center,
-                children: [
-                  Text("Good morning", style: theme.textTheme.bodySmall),
-                  Text("Mohammad Rafi", style: theme.textTheme.titleMedium),
-                ],
-              ),
-            ],
-          ),
-
-          Row(
-            children: [
-              IconButton.outlined(
-                onPressed: () {
-                  ref.read(appThemeProvider.notifier).toggleTheme();
-                },
-                icon: Icon(Icons.notifications_on_outlined),
-              ),
-
-              IconButton.outlined(
-                onPressed: () {
-                  ref.read(appThemeProvider.notifier).toggleTheme();
-                },
-                icon: Row(
-                  children: [Icon(Icons.car_rental_outlined), Icon(Icons.add)],
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

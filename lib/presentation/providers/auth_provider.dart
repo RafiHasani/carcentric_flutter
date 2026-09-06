@@ -401,10 +401,10 @@ enum AuthState {
   getOtpSuccess,
   gettingOtp,
   gettingOtpFaild,
+
   verifyingCodeSuccess,
   verifyingCode,
   verifyCodeFaild,
-  errorMessage,
 
   loadingProfile,
   loadingProfileFaild,

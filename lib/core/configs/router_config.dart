@@ -1,7 +1,9 @@
 import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
 import 'package:carcentric/core/models/car_model.dart';
+import 'package:carcentric/presentation/pages/add_car_page.dart';
 import 'package:carcentric/presentation/pages/car_details_page.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
+import 'package:carcentric/presentation/pages/login_page.dart';
 import 'package:carcentric/presentation/pages/map_page.dart';
 import 'package:carcentric/presentation/pages/profile_page.dart';
 import 'package:carcentric/presentation/pages/search_page.dart';
@@ -14,6 +16,9 @@ final _sectionNavigatorKey = GlobalKey<NavigatorState>();
 final routerConfig = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: HomePage.path,
+  redirect: (context, state) {
+    return null;
+  },
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
@@ -118,6 +123,20 @@ final routes = [
     builder: (context, state) {
       final car = state.extra as CarModel;
       return CarDetailsPage(car: car);
+    },
+  ),
+
+  GoRoute(
+    path: LoginPage.path,
+    builder: (context, state) {
+      return LoginPage();
+    },
+  ),
+
+  GoRoute(
+    path: AddCarPage.path,
+    builder: (context, state) {
+      return AddCarPage();
     },
   ),
 ];

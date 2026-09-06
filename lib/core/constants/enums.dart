@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum OrderStatus { pending, approve, cancel, reject, complet }
 
 extension OrderStatusX on OrderStatus {
@@ -18,6 +20,21 @@ extension OrderStatusX on OrderStatus {
 }
 
 enum ImageState { added, deleted }
+
+enum Role { user, provider, admin }
+
+extension UserRole on Role {
+  String get role {
+    switch (this) {
+      case Role.user:
+        return 'User';
+      case Role.provider:
+        return 'Provider';
+      case Role.admin:
+        return 'Admin';
+    }
+  }
+}
 
 extension ImageStateX on ImageState {
   String get label {

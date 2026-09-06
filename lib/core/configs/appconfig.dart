@@ -15,4 +15,20 @@ class Appconfig {
   List<String> searchedProducts = [];
 
   String? appLang;
+
+  String getGreetingMsg() {
+    final hour = DateTime.now().hour;
+
+    String greeting = "";
+
+    if (hour >= 5 && hour < 12) {
+      greeting = "Good morning";
+    } else if (hour >= 12 && hour < 17) {
+      greeting = "Good afternoon";
+    } else {
+      greeting = "Good evening";
+    }
+
+    return greeting;
+  }
 }
