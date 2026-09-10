@@ -9,8 +9,8 @@ class CachedNetworkImageWidget extends StatelessWidget {
     required this.image,
     this.fit = BoxFit.cover,
     this.errorWidgetSize = 56,
-    this.height,
-    this.width,
+    this.height = 32,
+    this.width = 32,
     this.placeholder,
   });
 
@@ -55,10 +55,12 @@ class CachedNetworkImageWidget extends StatelessWidget {
       height: height,
       width: width,
       child: Center(
-        child: Icon(
-          Icons.broken_image_outlined,
-          size: errorWidgetSize,
-          color: Colors.grey,
+        child: ClipRRect(
+          child: Icon(
+            Icons.broken_image_outlined,
+            size: height,
+            color: Colors.grey,
+          ),
         ),
       ),
     );

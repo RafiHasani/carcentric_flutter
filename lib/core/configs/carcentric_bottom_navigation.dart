@@ -81,12 +81,11 @@ class BottomNavButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return IconButton.filledTonal(
       padding: .all(12.r),
       style: IconButton.styleFrom(
         backgroundColor: isFocused
-            ? theme.focusColor
+            ? AppColors.focueButtonColor
             : AppColors.unFocuButtonColor,
         foregroundColor: isFocused ? Colors.black : AppColors.iconColor,
       ),

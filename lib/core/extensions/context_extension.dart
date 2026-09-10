@@ -10,8 +10,6 @@ extension ContextExtension on BuildContext {
 
   TextTheme get textTheme => theme.textTheme;
 
-  // AppLocalizations get local => AppLocalizations.of(this)!;
-
   String get getRouterCurrentPath => GoRouter.of(this).state.fullPath ?? '';
 
   Future<void> showMySnackBar({required String content}) async {

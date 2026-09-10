@@ -3,6 +3,7 @@ import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/presentation/pages/add_car_page.dart';
 import 'package:carcentric/presentation/pages/login_page.dart';
+import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,6 +15,7 @@ class HomePageAppbarWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(appThemeDataProvider);
+    final user = Appconfig().user;
     return Padding(
       padding: .symmetric(horizontal: 16.w),
       child: Row(
@@ -25,7 +27,7 @@ class HomePageAppbarWidget extends ConsumerWidget {
             children: [
               CircleAvatar(
                 radius: 20.r,
-                backgroundImage: Image.asset('assets/images/profile.png').image,
+                child: CachedNetworkImageWidget(image: user?.avatar ?? ''),
               ),
 
               Column(
@@ -36,7 +38,11 @@ class HomePageAppbarWidget extends ConsumerWidget {
                     Appconfig().getGreetingMsg(),
                     style: theme.textTheme.bodySmall,
                   ),
-                  Text("Mohammad Rafi", style: theme.textTheme.titleMedium),
+                  Text(
+                    user?.name ?? 'Guest',
+                    style: theme.textTheme.titleMedium,
+                    overflow: .ellipsis,
+                  ),
                 ],
               ),
             ],

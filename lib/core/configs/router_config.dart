@@ -7,6 +7,7 @@ import 'package:carcentric/presentation/pages/login_page.dart';
 import 'package:carcentric/presentation/pages/map_page.dart';
 import 'package:carcentric/presentation/pages/profile_page.dart';
 import 'package:carcentric/presentation/pages/search_page.dart';
+import 'package:carcentric/presentation/pages/splash_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,7 +16,7 @@ final _sectionNavigatorKey = GlobalKey<NavigatorState>();
 
 final routerConfig = GoRouter(
   navigatorKey: _rootNavigatorKey,
-  initialLocation: HomePage.path,
+  initialLocation: SplashPage.path,
   redirect: (context, state) {
     return null;
   },
@@ -118,6 +119,12 @@ final routerConfig = GoRouter(
 );
 
 final routes = [
+  GoRoute(
+    path: SplashPage.path,
+    builder: (context, state) {
+      return SplashPage();
+    },
+  ),
   GoRoute(
     path: CarDetailsPage.path,
     builder: (context, state) {

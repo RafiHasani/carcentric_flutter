@@ -4,6 +4,7 @@ import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/core/models/user_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
+import 'package:carcentric/data/auth_repo_impl.dart';
 import 'package:carcentric/domain/repositories/auth_repo.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,111 +22,70 @@ class AuthNotifier extends Notifier<AuthProviderState> {
   @override
   AuthProviderState build() {
     prefs = ref.watch(sharedPreferencesProvider);
-    // repo = ref.read(authRepoImplProvider);
+    repo = ref.read(authRepoImplProvider);
     return const AuthProviderState.initial();
   }
 
-  Future<void> logout() async {
-    state = state.copyWith(authState: .loggingOut);
+  // Future<void> logout() async {
+  //   state = state.copyWith(authState: .loggingOut);
 
-    final response = await repo.logout();
+  //   final response = await repo.logout();
 
-    return response.fold(
-      (error) {
-        state = state.copyWith(errorMessage: error, authState: .logOutFailed);
-      },
-      (response) {
-        logoutStateUpdate();
-      },
-    );
+  //   return response.fold(
+  //     (error) {
+  //       state = state.copyWith(errorMessage: error, authState: .logOutFailed);
+  //     },
+  //     (response) {
+  //       logoutStateUpdate();
+  //     },
+  //   );
+  // }
+
+  Future<void> register({
+    required String name,
+    required String username,
+    required String password,
+    required String role,
+  }) async {
+    state = state.copyWith(authState: .registering);
+
+    try {
+      final response = await repo.register(
+        name: name,
+        username: username,
+        password: password,
+        role: role,
+      );
+
+      return response.fold(
+        (error) {
+          state = state.copyWith(
+            errorMessage: error,
+            authState: .registerFailed,
+          );
+        },
+        (response) async {
+          Appconfig().user = response.user;
+
+          await storeToLocal(
+            user: response.user!,
+            token: response.user?.accessToken ?? '',
+          );
+          state = state = state.copyWith(
+            authState: .registerSuccess,
+            user: Appconfig().user,
+            authToken: Appconfig().token,
+            isAuthenticated: true,
+          );
+        },
+      );
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: ErrorModel(error: e.toString(), statusCode: 400),
+        authState: .registerFailed,
+      );
+    }
   }
-
-  // Future<void> loginWithUsernamePassword(
-  //   String username,
-  //   String password,
-  // ) async {
-  //   try {
-  //     state = state.copyWith(authState: .loggingin);
-
-  //     final response = await repo.loginWithUsernamePassword(
-  //       username: username,
-  //       password: password,
-  //     );
-
-  //     return response.fold(
-  //       (error) {
-  //         state = state.copyWith(errorMessage: error, authState: .loginFailed);
-  //       },
-  //       (response) async {
-  //         final user = response.user;
-  //         final token = response.token;
-  //         await storeToLocal(user: user!, token: token!);
-  //         Appconfig().user = user;
-  //         Appconfig().token = token;
-  //         state = state.copyWith(
-  //           authState: .loginSuccess,
-  //           isAuthenticated: true,
-  //           user: user,
-  //           authToken: token,
-  //         );
-  //       },
-  //     );
-  //   } catch (e) {
-  //     state = state.copyWith(
-  //       errorMessage: ErrorModel(
-  //         error: 'Something went wrong',
-  //         statusCode: 400,
-  //       ),
-  //       authState: .loginFailed,
-  //     );
-  //   }
-  // }
-
-  // Future<void> register({
-  //   required String name,
-  //   required String lastname,
-  //   required String username,
-  //   required String password,
-  //   required String passwordConfirmation,
-  // }) async {
-  //   state = state.copyWith(authState: .registering);
-
-  //   try {
-  //     final response = await repo.register(
-  //       name: name,
-  //       lastname: lastname,
-  //       username: username,
-  //       password: password,
-  //       passwordConfirmation: passwordConfirmation,
-  //     );
-
-  //     return response.fold(
-  //       (error) {
-  //         state = state.copyWith(
-  //           errorMessage: error,
-  //           authState: .registerFailed,
-  //         );
-  //       },
-  //       (response) async {
-  //         Appconfig().user = response.user;
-  //         Appconfig().token = response.token;
-
-  //         await storeToLocal(user: response.user!, token: response.token!);
-  //         state = state = state.copyWith(
-  //           authState: .registerSuccess,
-  //           user: Appconfig().user,
-  //           authToken: Appconfig().token,
-  //           isAuthenticated: true,
-  //         );
-  //       },
-  //     );
-  //   } catch (e) {
-  //     state = state.copyWith(
-  //       errorMessage: ErrorModel(error: e.toString(), statusCode: 400),
-  //       authState: .registerFailed,
-  //     );
-  //   }
-  // }
 
   Future<void> logoutStateUpdate() async {
     Appconfig().user = null;

@@ -5,6 +5,7 @@ class AppColors {
   static Color get containerBackroundColor => const Color(0xFF5B5F65);
   static Color get whiteColor => const Color(0xFFFFFFFF);
   static Color get focueButtonColor => const Color(0xFFFFFF1F);
+  static Color get focueMenuColor => const Color.fromRGBO(163, 163, 2, 1);
   static Color get unFocuButtonColor => const Color(0xFF74787B);
   static Color get iconColor => const Color(0xFFB9BCBB);
   static Color get primaryColorDark => const Color(0xFFB9BCBB);
@@ -15,6 +16,7 @@ class AppColors {
   static Color get containerBackroundColorLight => const Color(0xFFB9BCBB);
   static Color get blackColor => const Color(0xFF242A32);
   static Color get focueButtonColorLight => const Color(0xFFFFFF1F);
+  static Color get focueMenuColorLight => const Color.fromRGBO(163, 163, 2, 1);
   static Color get unFocuButtonColorLigth => const Color(0xFFD0D0D0);
   static Color get iconColorLight => const Color(0xFF74787B);
   static Color get primaryColorLight => const Color(0xFFB9BCBB);

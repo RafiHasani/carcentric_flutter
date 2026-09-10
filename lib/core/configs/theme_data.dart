@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class AppTheme {
   static ThemeData get lightThemeData => ThemeData(
     scaffoldBackgroundColor: AppColors.scaffoldBackgroundColorLight,
-    focusColor: AppColors.focueButtonColorLight,
+    focusColor: AppColors.focueMenuColor,
     unselectedWidgetColor: AppColors.unFocuButtonColorLigth,
     primaryColorLight: AppColors.blackColor,
     primaryColor: AppColors.primaryColorLight,
@@ -18,7 +18,7 @@ class AppTheme {
 
   static ThemeData get darkThemeData => ThemeData(
     scaffoldBackgroundColor: AppColors.scaffoldBackgroundColor,
-    focusColor: AppColors.focueButtonColor,
+    focusColor: AppColors.focueMenuColorLight,
     unselectedWidgetColor: AppColors.unFocuButtonColor,
     primaryColor: AppColors.primaryColorDark,
     textTheme: _darkTextTheme,
@@ -151,6 +151,4 @@ class AppTheme {
       shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(56)),
     ),
   );
-
-
 }

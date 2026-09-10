@@ -1,247 +1,173 @@
-// import 'dart:convert';
+import 'package:carcentric/core/constants/endpoints.dart';
+import 'package:carcentric/core/network/dio_provider.dart';
+import 'package:carcentric/core/network/dio_service.dart';
+import 'package:carcentric/core/utils/error_model.dart';
+import 'package:carcentric/domain/models/auth_response_model.dart';
+import 'package:carcentric/domain/repositories/auth_repo.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fpdart/fpdart.dart';
 
-// import 'package:carcentric/core/constants/endpoints.dart';
-// import 'package:carcentric/core/network/dio_provider.dart';
-// import 'package:carcentric/core/network/dio_service.dart';
-// import 'package:carcentric/core/utils/error_model.dart';
-// import 'package:carcentric/features/auth/domain/auth_repo.dart';
-// import 'package:carcentric/features/auth/domain/models/auth_response_model.dart';
-// import 'package:dio/dio.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:fpdart/fpdart.dart';
+final authRepoImplProvider = Provider((ref) {
+  return AuthRepoImpl(dio: ref.read(dioServiceProvider));
+});
 
-// final authRepoImplProvider = Provider((ref) {
-//   return AuthRepoImpl(dio: ref.read(dioServiceProvider));
-// });
+class AuthRepoImpl implements AuthRepo {
+  @override
+  DioService dio;
+  AuthRepoImpl({required this.dio});
 
-// class AuthRepoImpl implements AuthRepo {
-//   @override
-//   DioService dio;
-//   AuthRepoImpl({required this.dio});
+  @override
+  Future<Either<ErrorModel, Response<dynamic>>> login(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final response = await dio.post(Endpoints.login, data: body);
 
-//   @override
-//   Future<Either<ErrorModel, Response<dynamic>>> login(
-//     Map<String, dynamic> body,
-//   ) async {
-//     try {
-//       final response = await dio.post(Endpoints.getOtp, data: body);
+      if (response.statusCode == 204 || response.statusCode == 200) {
+        return Right(response);
+      } else {
+        return left(
+          ErrorModel(
+            error: response.statusMessage ?? 'Something went wrong',
+            statusCode: response.statusCode ?? 400,
+          ),
+        );
+      }
+    } on DioException catch (e) {
+      return Left(e.error as ErrorModel);
+    }
+  }
 
-//       if (response.statusCode == 204 || response.statusCode == 200) {
-//         return Right(response);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return Left(e.error as ErrorModel);
-//     }
-//   }
+  // @override
+  // Future<Either<ErrorModel, Response<dynamic>>> logout() async {
+  //   try {
+  //     final response = await dio.delete(Endpoints.logout);
 
-//   @override
-//   Future<Either<ErrorModel, AuthResponseModel>> verifyCode(
-//     Map<String, dynamic> body,
-//   ) async {
-//     final json = jsonEncode(body);
-//     try {
-//       final response = await dio.post(Endpoints.verifyCode, data: json);
+  //     if (response.statusCode == 204 || response.statusCode == 200) {
+  //       return Right(response);
+  //     } else {
+  //       return left(
+  //         ErrorModel(
+  //           error: response.statusMessage ?? 'Something went wrong',
+  //           statusCode: response.statusCode ?? 400,
+  //         ),
+  //       );
+  //     }
+  //   } on DioException catch (e) {
+  //     return left(e.error as ErrorModel);
+  //   }
+  // }
 
-//       if (response.statusCode == 204 || response.statusCode == 200) {
-//         final authResponseModel = AuthResponseModel.fromJson(response.data);
+  @override
+  Future<Either<ErrorModel, UpdateResponseModel>> updateProfile(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      // Base payload
+      final Map<String, dynamic> payload = {
+        'name': body['name']?.toString().trim(),
+        'last_name': body['last_name']?.toString().trim(),
+        'dob': body['dob']?.toString().trim(),
+        'address': body['address']?.toString().trim(),
+        'is_producer': body['is_producer'] ? '1' : '0',
+        'email': body['email']?.toString().trim(),
+        'phone': body['phone']?.toString().trim(),
+      };
 
-//         return Right(authResponseModel);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return left(e.error as ErrorModel);
-//     }
-//   }
+      if (body['is_producer'] ?? false) {
+        payload['bio'] = body['bio']?.toString().trim();
+      }
 
-//   @override
-//   Future<Either<ErrorModel, UpdateResponseModel>> getAuthedUserModel() async {
-//     try {
-//       final response = await dio.get(Endpoints.getAuthedUserModel);
+      if (body['avatar'] != null && body['avatar'] is String) {
+        payload['avatar'] = await MultipartFile.fromFile(
+          body['avatar'],
+          filename: body['avatar'].split('/').last,
+        );
+      }
 
-//       if (response.statusCode == 200) {
-//         final authResponseModel = UpdateResponseModel.fromJson(response.data);
+      final formData = FormData.fromMap(payload);
 
-//         return Right(authResponseModel);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return left(e.error as ErrorModel);
-//     }
-//   }
+      final response = await dio.post(
+        Endpoints.updateProfile,
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
 
-//   @override
-//   Future<Either<ErrorModel, Response<dynamic>>> logout() async {
-//     try {
-//       final response = await dio.delete(Endpoints.logout);
+      if (response.statusCode == 200) {
+        final updateResponseModel = UpdateResponseModel.fromJson(response.data);
 
-//       if (response.statusCode == 204 || response.statusCode == 200) {
-//         return Right(response);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return left(e.error as ErrorModel);
-//     }
-//   }
+        return Right(updateResponseModel);
+      } else {
+        return left(
+          ErrorModel(
+            error: response.statusMessage ?? 'Something went wrong',
+            statusCode: response.statusCode ?? 400,
+          ),
+        );
+      }
+    } on DioException catch (e) {
+      return left(e.error as ErrorModel);
+    }
+  }
 
-//   @override
-//   Future<Either<ErrorModel, UpdateResponseModel>> updateProfile(
-//     Map<String, dynamic> body,
-//   ) async {
-//     try {
-//       // Base payload
-//       final Map<String, dynamic> payload = {
-//         'name': body['name']?.toString().trim(),
-//         'last_name': body['last_name']?.toString().trim(),
-//         'dob': body['dob']?.toString().trim(),
-//         'address': body['address']?.toString().trim(),
-//         'is_producer': body['is_producer'] ? '1' : '0',
-//         'email': body['email']?.toString().trim(),
-//         'phone': body['phone']?.toString().trim(),
-//       };
+  @override
+  Future<Either<ErrorModel, AuthResponseModel>> register({
+    required String name,
+    required String username,
+    required String password,
+    required String role,
+  }) async {
+    try {
+      final body = {
+        "name": name,
+        "username": username,
+        "password": password,
+        "role": role.toUpperCase(),
+      };
+      final response = await dio.post(Endpoints.signup, data: body);
 
-//       if (body['is_producer'] ?? false) {
-//         payload['bio'] = body['bio']?.toString().trim();
-//       }
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        final authResponseModel = AuthResponseModel.fromJson(response.data);
+        return Right(authResponseModel);
+      } else {
+        return left(
+          ErrorModel(
+            error: response.statusMessage ?? 'Something went wrong',
+            statusCode: response.statusCode ?? 400,
+          ),
+        );
+      }
+    } on DioException catch (e) {
+      return left(e.error as ErrorModel);
+    }
+  }
 
-//       if (body['avatar'] != null && body['avatar'] is String) {
-//         payload['avatar'] = await MultipartFile.fromFile(
-//           body['avatar'],
-//           filename: body['avatar'].split('/').last,
-//         );
-//       }
+  @override
+  Future<Either<ErrorModel, Response<dynamic>>> changePassword(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final response = await dio.post(Endpoints.changePassword, data: body);
 
-//       final formData = FormData.fromMap(payload);
+      if (response.statusCode == 204 || response.statusCode == 200) {
+        return Right(response);
+      } else {
+        return left(
+          ErrorModel(
+            error: response.statusMessage ?? 'Something went wrong',
+            statusCode: response.statusCode ?? 400,
+          ),
+        );
+      }
+    } on DioException catch (e) {
+      return left(e.error as ErrorModel);
+    }
+  }
 
-//       final response = await dio.post(
-//         Endpoints.updateProfile,
-//         data: formData,
-//         options: Options(contentType: 'multipart/form-data'),
-//       );
-
-//       if (response.statusCode == 200) {
-//         final updateResponseModel = UpdateResponseModel.fromJson(response.data);
-
-//         return Right(updateResponseModel);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return left(e.error as ErrorModel);
-//     }
-//   }
-
-//   @override
-//   Future<Either<ErrorModel, AuthResponseModel>> register({
-//     required String name,
-//     required String lastname,
-//     required String UserModelname,
-//     required String password,
-//     required String passwordConfirmation,
-//   }) async {
-//     try {
-//       final body = {
-//         "name": name,
-//         "last_name": lastname,
-//         "UserModelname": UserModelname,
-//         "password": password,
-//         "password_confirmation": passwordConfirmation,
-//       };
-//       final response = await dio.post(Endpoints.register, data: body);
-
-//       if (response.statusCode == 201 || response.statusCode == 200) {
-//         final authResponseModel = AuthResponseModel.fromJson(response.data);
-//         return Right(authResponseModel);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return left(e.error as ErrorModel);
-//     }
-//   }
-
-//   @override
-//   Future<Either<ErrorModel, AuthResponseModel>> loginWithUserModelnamePassword({
-//     required String UserModelname,
-//     required String password,
-//   }) async {
-//     try {
-//       final body = {"UserModelname": UserModelname, "password": password};
-
-//       final response = await dio.post(
-//         Endpoints.loginWithUserModelnamePassword,
-//         data: body,
-//       );
-
-//       if (response.statusCode == 204 || response.statusCode == 200) {
-//         final authResponseModel = AuthResponseModel.fromJson(response.data);
-//         return Right(authResponseModel);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return Left(e.error as ErrorModel);
-//     }
-//   }
-
-//   @override
-//   Future<Either<ErrorModel, Response<dynamic>>> changePassword(
-//     Map<String, dynamic> body,
-//   ) async {
-//     try {
-//       final response = await dio.post(Endpoints.changePassword, data: body);
-
-//       if (response.statusCode == 204 || response.statusCode == 200) {
-//         return Right(response);
-//       } else {
-//         return left(
-//           ErrorModel(
-//             error: response.statusMessage ?? 'Something went wrong',
-//             statusCode: response.statusCode ?? 400,
-//           ),
-//         );
-//       }
-//     } on DioException catch (e) {
-//       return left(e.error as ErrorModel);
-//     }
-//   }
-// }
+  @override
+  Future<Either<ErrorModel, UpdateResponseModel>> getAuthedUser() {
+    // TODO: implement getAuthedUser
+    throw UnimplementedError();
+  }
+}

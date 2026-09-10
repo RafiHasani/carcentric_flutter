@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/core/network/dio_provider.dart';
 import 'package:carcentric/core/network/dio_service.dart';
@@ -45,6 +44,7 @@ class PlaceService {
       print('Response: ${e.response?.data}');
       return null;
     }
+    return null;
   }
 
   Future<Map<String, dynamic>?> fetchPlaceDetail(String placeId) async {

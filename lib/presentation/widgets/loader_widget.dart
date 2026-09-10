@@ -11,6 +11,7 @@ class LoaderWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           child,

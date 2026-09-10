@@ -7,14 +7,6 @@ import 'package:fpdart/fpdart.dart';
 abstract class AuthRepo {
   late final DioService dio;
   Future<Either<ErrorModel, Response>> login(Map<String, dynamic> body);
-  Future<Either<ErrorModel, AuthResponseModel>> loginWithUsernamePassword({
-    required String username,
-    required String password,
-  });
-
-  Future<Either<ErrorModel, AuthResponseModel>> verifyCode(
-    Map<String, dynamic> body,
-  );
 
   Future<Either<ErrorModel, UpdateResponseModel>> getAuthedUser();
 
@@ -28,11 +20,10 @@ abstract class AuthRepo {
 
   Future<Either<ErrorModel, AuthResponseModel>> register({
     required String name,
-    required String lastname,
     required String username,
     required String password,
-    required String passwordConfirmation,
+    required String role,
   });
 
-  Future<Either<ErrorModel, Response<dynamic>>> logout();
+  // Future<Either<ErrorModel, Response<dynamic>>> logout();
 }
