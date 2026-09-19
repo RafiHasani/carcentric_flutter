@@ -3,7 +3,6 @@ import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/constants/enums.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
-import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

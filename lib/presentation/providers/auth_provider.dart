@@ -26,20 +26,21 @@ class AuthNotifier extends Notifier<AuthProviderState> {
     return const AuthProviderState.initial();
   }
 
-  // Future<void> logout() async {
-  //   state = state.copyWith(authState: .loggingOut);
+  Future<void> logout() async {
+    state = state.copyWith(authState: .loggingOut);
 
-  //   final response = await repo.logout();
+    // final response = await repo.logout();
+    logoutStateUpdate();
 
-  //   return response.fold(
-  //     (error) {
-  //       state = state.copyWith(errorMessage: error, authState: .logOutFailed);
-  //     },
-  //     (response) {
-  //       logoutStateUpdate();
-  //     },
-  //   );
-  // }
+    // return response.fold(
+    //   (error) {
+    //     state = state.copyWith(errorMessage: error, authState: .logOutFailed);
+    //   },
+    //   (response) {
+    //     logoutStateUpdate();
+    //   },
+    // );
+  }
 
   Future<void> register({
     required String name,
@@ -57,7 +58,7 @@ class AuthNotifier extends Notifier<AuthProviderState> {
         role: role,
       );
 
-      return response.fold(
+      return await response.fold(
         (error) {
           state = state.copyWith(
             errorMessage: error,
@@ -106,21 +107,32 @@ class AuthNotifier extends Notifier<AuthProviderState> {
     );
   }
 
-  Future<void> loginWithNumber(String phone) async {
+  Future<void> login(String username, String password) async {
     try {
-      state = state.copyWith(authState: .gettingOtp);
+      state = state.copyWith(authState: .loggingin);
 
-      final response = await repo.login({"phone": phone});
+      final response = await repo.login({
+        "username": username,
+        "password": password,
+      });
 
-      return response.fold(
+      return await response.fold(
         (error) {
-          state = state.copyWith(
-            errorMessage: error,
-            authState: .gettingOtpFaild,
-          );
+          state = state.copyWith(errorMessage: error, authState: .loginFailed);
         },
-        (response) {
-          state = state.copyWith(authState: .getOtpSuccess);
+        (response) async {
+          Appconfig().user = response.user;
+
+          await storeToLocal(
+            user: response.user!,
+            token: response.user?.accessToken ?? '',
+          );
+          state = state.copyWith(
+            authState: .loginSuccess,
+            user: Appconfig().user,
+            authToken: Appconfig().token,
+            isAuthenticated: true,
+          );
         },
       );
     } catch (e) {
@@ -129,7 +141,7 @@ class AuthNotifier extends Notifier<AuthProviderState> {
           error: 'Something went wrong',
           statusCode: 400,
         ),
-        authState: .gettingOtpFaild,
+        authState: .loginFailed,
       );
     }
   }
@@ -285,7 +297,7 @@ class AuthNotifier extends Notifier<AuthProviderState> {
 
       final response = await repo.changePassword(body);
 
-      return response.fold(
+      return await response.fold(
         (error) {
           state = state.copyWith(
             errorMessage: error,

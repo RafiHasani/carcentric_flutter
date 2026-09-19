@@ -6,7 +6,9 @@ import 'package:fpdart/fpdart.dart';
 
 abstract class AuthRepo {
   late final DioService dio;
-  Future<Either<ErrorModel, Response>> login(Map<String, dynamic> body);
+  Future<Either<ErrorModel, AuthResponseModel>> login(
+    Map<String, dynamic> body,
+  );
 
   Future<Either<ErrorModel, UpdateResponseModel>> getAuthedUser();
 
@@ -25,5 +27,5 @@ abstract class AuthRepo {
     required String role,
   });
 
-  // Future<Either<ErrorModel, Response<dynamic>>> logout();
+  Future<Either<ErrorModel, Response<dynamic>>> logout();
 }

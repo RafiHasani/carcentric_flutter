@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   static ThemeData get lightThemeData => ThemeData(
+    useMaterial3: true,
     scaffoldBackgroundColor: AppColors.scaffoldBackgroundColorLight,
     focusColor: AppColors.focueMenuColor,
     unselectedWidgetColor: AppColors.unFocuButtonColorLigth,
@@ -12,11 +13,13 @@ class AppTheme {
     textTheme: _lightTextTheme,
     inputDecorationTheme: inputFormThemeLight,
     appBarTheme: appBarTheme,
-    iconTheme: const IconThemeData(color: Colors.black, size: 20),
-    iconButtonTheme: _iconButtonTheme,
+    // iconTheme: const IconThemeData(color: Colors.black, size: 20),
+    iconButtonTheme: _iconButtonThemelight,
+    hintColor: AppColors.lightHintColor,
   );
 
   static ThemeData get darkThemeData => ThemeData(
+    useMaterial3: true,
     scaffoldBackgroundColor: AppColors.scaffoldBackgroundColor,
     focusColor: AppColors.focueMenuColorLight,
     unselectedWidgetColor: AppColors.unFocuButtonColor,
@@ -24,8 +27,9 @@ class AppTheme {
     textTheme: _darkTextTheme,
     inputDecorationTheme: inputFormThemeDark,
     appBarTheme: appBarThemeLight,
-    iconTheme: const IconThemeData(color: Colors.white, size: 20),
+    // iconTheme: const IconThemeData(color: Colors.white, size: 20),
     iconButtonTheme: _iconButtonThemeDark,
+    hintColor: AppColors.darkHintColor,
   );
 
   static final AppBarTheme appBarTheme = AppBarTheme(
@@ -76,7 +80,9 @@ class AppTheme {
 
   // input decoration Theme data
   static InputDecorationTheme get inputFormThemeLight => InputDecorationTheme(
-    hintStyle: _lightTextTheme.bodySmall,
+    hintStyle: _lightTextTheme.bodySmall?.copyWith(
+      color: AppColors.lightHintColor,
+    ),
     border: OutlineInputBorder(
       borderSide: BorderSide(color: AppColors.inputBorderFocusedColorLight),
       borderRadius: BorderRadius.all(Radius.circular(56.0)),
@@ -107,7 +113,9 @@ class AppTheme {
   );
 
   static InputDecorationTheme get inputFormThemeDark => InputDecorationTheme(
-    hintStyle: _darkTextTheme.bodySmall,
+    hintStyle: _darkTextTheme.bodySmall?.copyWith(
+      color: AppColors.darkHintColor,
+    ),
     border: OutlineInputBorder(
       borderSide: BorderSide(color: AppColors.inputBorderFocusedColorDark),
       borderRadius: BorderRadius.all(Radius.circular(56.0)),
@@ -137,10 +145,9 @@ class AppTheme {
     ),
   );
 
-  static final IconButtonThemeData _iconButtonTheme = IconButtonThemeData(
+  static final IconButtonThemeData _iconButtonThemelight = IconButtonThemeData(
     style: IconButton.styleFrom(
       foregroundColor: AppColors.blackColor,
-
       shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(56)),
     ),
   );

@@ -18,14 +18,17 @@ class AuthRepoImpl implements AuthRepo {
   AuthRepoImpl({required this.dio});
 
   @override
-  Future<Either<ErrorModel, Response<dynamic>>> login(
+  Future<Either<ErrorModel, AuthResponseModel>> login(
     Map<String, dynamic> body,
   ) async {
     try {
       final response = await dio.post(Endpoints.login, data: body);
 
-      if (response.statusCode == 204 || response.statusCode == 200) {
-        return Right(response);
+      if (response.statusCode == 204 ||
+          response.statusCode == 201 ||
+          response.statusCode == 200) {
+        final authResponseModel = AuthResponseModel.fromJson(response.data);
+        return Right(authResponseModel);
       } else {
         return left(
           ErrorModel(
@@ -169,5 +172,26 @@ class AuthRepoImpl implements AuthRepo {
   Future<Either<ErrorModel, UpdateResponseModel>> getAuthedUser() {
     // TODO: implement getAuthedUser
     throw UnimplementedError();
+  }
+
+  @override
+  Future<Either<ErrorModel, Response<dynamic>>> logout() async {
+    try {
+      final response = await Future.delayed(Duration(seconds: 3));
+
+      if (response) {
+        return Right(response);
+      } else {
+        return Right(response);
+        // return left(
+        //   ErrorModel(
+        //     error: response.statusMessage ?? 'Something went wrong',
+        //     statusCode: response.statusCode ?? 400,
+        //   ),
+        // );
+      }
+    } on DioException catch (e) {
+      return Left(e.error as ErrorModel);
+    }
   }
 }

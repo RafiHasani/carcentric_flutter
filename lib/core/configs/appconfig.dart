@@ -16,6 +16,11 @@ class Appconfig {
 
   String? appLang;
 
+  final List<int> carModelYears = List.generate(
+    2026 - 1990 + 1,
+    (index) => 1990 + index,
+  );
+
   String getGreetingMsg() {
     final hour = DateTime.now().hour;
 

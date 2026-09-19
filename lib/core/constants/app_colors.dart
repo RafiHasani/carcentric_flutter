@@ -9,6 +9,7 @@ class AppColors {
   static Color get unFocuButtonColor => const Color(0xFF74787B);
   static Color get iconColor => const Color(0xFFB9BCBB);
   static Color get primaryColorDark => const Color(0xFFB9BCBB);
+  static Color get lightHintColor => const Color.fromARGB(255, 113, 118, 126);
 
   //Dark Theme Colors
 
@@ -20,6 +21,7 @@ class AppColors {
   static Color get unFocuButtonColorLigth => const Color(0xFFD0D0D0);
   static Color get iconColorLight => const Color(0xFF74787B);
   static Color get primaryColorLight => const Color(0xFFB9BCBB);
+  static Color get darkHintColor => Color.fromARGB(255, 116, 124, 141);
 
   // --- Dedicated Text Colors ---
 

@@ -175,8 +175,6 @@ class _GoogleMapContainerState extends ConsumerState<GoogleMapContainer> {
 
                 hideOnEmpty: true,
                 suggestionsCallback: (String query) async {
-                  print("Query: $query");
-
                   if (query.isEmpty) {
                     return [];
                   }

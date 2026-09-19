@@ -32,7 +32,7 @@ class HomePageNotifier extends StateNotifier<HomePageState> {
     try {
       final response = await repo.getCarsBrands();
 
-      return response.fold(
+      return await response.fold(
         (error) {
           state = state.copyWith(
             errorMessage: error,
@@ -64,7 +64,7 @@ class HomePageNotifier extends StateNotifier<HomePageState> {
         qeury: query?.name?.toLowerCase() ?? '',
       );
 
-      return response.fold(
+      return await response.fold(
         (error) {
           state = state.copyWith(
             errorMessage: error,

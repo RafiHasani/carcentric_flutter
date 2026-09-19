@@ -39,9 +39,7 @@ class PlaceService {
             )
             .toList();
       }
-    } on DioException catch (e) {
-      print('Fetch place detail error: ${e.message}');
-      print('Response: ${e.response?.data}');
+    } on DioException {
       return null;
     }
     return null;
@@ -71,9 +69,7 @@ class PlaceService {
       }
 
       return null;
-    } on DioException catch (e) {
-      print('Fetch place detail error: ${e.message}');
-      print('Response: ${e.response?.data}');
+    } on DioException {
       return null;
     }
   }
@@ -106,9 +102,7 @@ class PlaceService {
       }
 
       return null;
-    } on DioException catch (e) {
-      print('Geocoding error: ${e.message}');
-      print('Response: ${e.response?.data}');
+    } on DioException {
       return null;
     }
   }

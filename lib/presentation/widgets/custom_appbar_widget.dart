@@ -1,8 +1,9 @@
+import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class CustomAppBarWidget extends StatelessWidget
-    implements PreferredSizeWidget {
+class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget> action;
   final Function() backButton;
@@ -14,7 +15,8 @@ class CustomAppBarWidget extends StatelessWidget
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.read(appThemeDataProvider);
     return AppBar(
       automaticallyImplyLeading: false,
       leading: IconButton(

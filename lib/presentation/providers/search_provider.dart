@@ -29,7 +29,7 @@ class SearchPageNotifier extends Notifier<SearchPageState> {
     final response = await repo.getSearchCars(search ?? '');
 
     try {
-      return response.fold(
+      return await response.fold(
         (error) {
           state = state.copyWith(
             errorMessage: error,

@@ -1,9 +1,12 @@
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/pages/signup_page.dart';
+import 'package:carcentric/presentation/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   static const String path = '/login';
@@ -25,6 +28,12 @@ class _LoginPageState extends ConsumerState<LoginPage>
   @override
   Widget build(BuildContext context) {
     final theme = ref.read(appThemeDataProvider);
+
+    ref.listen(authProvider, (prev, next) {
+      if (next.isAuthenticated && next.authState == .loginSuccess) {
+        login(context);
+      }
+    });
     return Scaffold(
       extendBody: true,
       body: SafeArea(
@@ -64,6 +73,10 @@ class _LoginPageState extends ConsumerState<LoginPage>
         ),
       ),
     );
+  }
+
+  login(BuildContext context) {
+    context.go(HomePage.path);
   }
 }
 
@@ -149,7 +162,10 @@ class ForgetPasswordSheetWidget extends ConsumerWidget {
 
 class LoginSheetWidget extends ConsumerWidget {
   final TabController tabController;
-  const LoginSheetWidget({super.key, required this.tabController});
+  LoginSheetWidget({super.key, required this.tabController});
+
+  final TextEditingController userController = .new();
+  final TextEditingController passwordController = .new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -182,9 +198,11 @@ class LoginSheetWidget extends ConsumerWidget {
                   spacing: 8.h,
                   children: [
                     TextField(
+                      controller: userController,
                       decoration: InputDecoration(hintText: 'Username'),
                     ),
                     TextField(
+                      controller: passwordController,
                       decoration: InputDecoration(hintText: 'Password'),
                       obscureText: true,
                     ),
@@ -206,7 +224,12 @@ class LoginSheetWidget extends ConsumerWidget {
                   ),
                 ),
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    final String username = userController.text.trim();
+                    final String password = passwordController.text.trim();
+
+                    ref.read(authProvider.notifier).login(username, password);
+                  },
                   style: ElevatedButton.styleFrom(
                     minimumSize: Size(double.infinity, 42.h),
                   ),

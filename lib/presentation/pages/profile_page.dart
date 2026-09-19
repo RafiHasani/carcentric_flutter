@@ -1,8 +1,14 @@
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
+import 'package:carcentric/core/configs/appconfig.dart';
+import 'package:carcentric/presentation/pages/home_page.dart';
+import 'package:carcentric/presentation/pages/login_page.dart';
+import 'package:carcentric/presentation/providers/auth_provider.dart';
+import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfilePage extends ConsumerWidget {
   static const String path = '/profile';
@@ -10,6 +16,13 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authProvider);
+    ref.listen(authProvider, (prev, next) {
+      if (next.isAuthenticated == false && next.authState == .logoutSuccess) {
+        logout(context);
+      }
+    });
+
     final theme = ref.read(appThemeDataProvider);
 
     return Scaffold(
@@ -23,11 +36,10 @@ class ProfilePage extends ConsumerWidget {
                   spacing: 8.w,
                   children: [
                     CircleAvatar(
-                      backgroundColor: Colors.white,
-                      radius: 24.r,
-                      backgroundImage: Image.asset(
-                        'assets/images/profile.png',
-                      ).image,
+                      radius: 20.r,
+                      child: CachedNetworkImageWidget(
+                        image: authState.user?.avatar ?? '',
+                      ),
                     ),
 
                     Column(
@@ -35,16 +47,13 @@ class ProfilePage extends ConsumerWidget {
                       mainAxisAlignment: .center,
                       children: [
                         Text(
-                          "Good morning",
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 9.sp,
-                          ),
+                          Appconfig().getGreetingMsg(),
+                          style: theme.textTheme.bodySmall,
                         ),
                         Text(
-                          "Mohammad Rafi",
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 12.sp,
-                          ),
+                          authState.user?.name ?? 'Guest',
+                          style: theme.textTheme.titleMedium,
+                          overflow: .ellipsis,
                         ),
                       ],
                     ),
@@ -67,20 +76,37 @@ class ProfilePage extends ConsumerWidget {
                     ),
                   ),
                 ),
-
-                ListTile(
-                  contentPadding: .zero,
-                  leading: TextButton(
-                    style: ElevatedButton.styleFrom(padding: .zero),
-                    onPressed: () {},
-                    child: Text("Logout", style: theme.textTheme.titleSmall),
+                if (!authState.isAuthenticated)
+                  ListTile(
+                    contentPadding: .zero,
+                    leading: TextButton(
+                      style: ElevatedButton.styleFrom(padding: .zero),
+                      onPressed: () {
+                        context.push(LoginPage.path);
+                      },
+                      child: Text("Login", style: theme.textTheme.titleSmall),
+                    ),
                   ),
-                ),
+                if (authState.isAuthenticated)
+                  ListTile(
+                    contentPadding: .zero,
+                    leading: TextButton(
+                      style: ElevatedButton.styleFrom(padding: .zero),
+                      onPressed: () {
+                        ref.read(authProvider.notifier).logout();
+                      },
+                      child: Text("Logout", style: theme.textTheme.titleSmall),
+                    ),
+                  ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  logout(BuildContext context) {
+    context.go(HomePage.path);
   }
 }
