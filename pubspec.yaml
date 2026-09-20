@@ -9,7 +9,9 @@ dependencies:
   cached_network_image: ^3.4.1
   carousel_slider: ^5.1.2
   connectivity_plus: ^7.1.1
+  crypto: ^3.0.7
   dio: ^5.9.2
+  dotted_border: ^3.1.0
   equatable: ^2.0.8
   flutter:
     sdk: flutter

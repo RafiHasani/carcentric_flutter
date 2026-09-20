@@ -21,6 +21,43 @@ class Appconfig {
     (index) => 1990 + index,
   );
 
+  List<String> provinceList = [
+    "Badakhshan",
+    "Badghis",
+    "Baghlan",
+    "Balkh",
+    "Bamyan",
+    "Daykundi",
+    "Farah",
+    "Faryab",
+    "Ghazni",
+    "Ghor",
+    "Helmand",
+    "Herat",
+    "Jowzjan",
+    "Kabul",
+    "Kandahar",
+    "Kapisa",
+    "Khost",
+    "Kunar",
+    "Kunduz",
+    "Laghman",
+    "Logar",
+    "Nangarhar",
+    "Nimruz",
+    "Nuristan",
+    "Paktia",
+    "Paktika",
+    "Panjshir",
+    "Parwan",
+    "Samangan",
+    "Sar-e Pol",
+    "Takhar",
+    "Uruzgan",
+    "Wardak",
+    "Zabul",
+  ];
+
   String getGreetingMsg() {
     final hour = DateTime.now().hour;
 
