@@ -16,7 +16,7 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.read(appThemeDataProvider);
+    final theme = ref.read(appThemeDataProvider);
     return AppBar(
       automaticallyImplyLeading: false,
       leading: IconButton(
@@ -24,9 +24,12 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
           context.pop();
           backButton();
         },
-        icon: Icon(Icons.arrow_back_ios_rounded),
+        icon: Icon(
+          Icons.arrow_back_ios_rounded,
+          color: theme.colorScheme.inversePrimary,
+        ),
       ),
-      title: Text(title),
+      title: Text(title, style: theme.textTheme.headlineSmall),
       actions: action,
     );
   }

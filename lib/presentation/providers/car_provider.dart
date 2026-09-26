@@ -1,11 +1,7 @@
-import 'dart:collection';
-import 'dart:io';
-
 import 'package:carcentric/data/car_repo_impl.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:image_picker/image_picker.dart';
 
 final carProvider = NotifierProvider<CarProviderNotifier, CarProviderState>(
@@ -28,13 +24,11 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
     final oldImages = [...state.carImageList];
     final existingHashes = <String>{};
 
-    // Hash previously selected images
     for (final image in oldImages) {
       final bytes = await image.readAsBytes();
       existingHashes.add(sha256.convert(bytes).toString());
     }
 
-    // Check newly selected images
     for (final image in images) {
       final bytes = await image.readAsBytes();
       final hash = sha256.convert(bytes).toString();

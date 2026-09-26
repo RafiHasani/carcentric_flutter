@@ -12,6 +12,7 @@ class CachedNetworkImageWidget extends StatelessWidget {
     this.height = 32,
     this.width = 32,
     this.placeholder,
+    this.imageColor,
   });
 
   final String? image;
@@ -20,6 +21,8 @@ class CachedNetworkImageWidget extends StatelessWidget {
   final double? height;
   final double? width;
   final Widget? placeholder;
+
+  final Color? imageColor;
 
   bool get _isValidUrl {
     if (image == null || image!.isEmpty) return false;

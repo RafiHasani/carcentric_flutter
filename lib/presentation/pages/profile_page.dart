@@ -1,6 +1,7 @@
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
+import 'package:carcentric/presentation/pages/edit_profile_page.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/pages/login_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
@@ -50,11 +51,18 @@ class ProfilePage extends ConsumerWidget {
                           Appconfig().getGreetingMsg(),
                           style: theme.textTheme.bodySmall,
                         ),
-                        Text(
-                          authState.user?.name ?? 'Guest',
-                          style: theme.textTheme.titleMedium,
-                          overflow: .ellipsis,
-                        ),
+                        if (authState.isAuthenticated)
+                          Text(
+                            authState.user?.name ?? 'Guest',
+                            style: theme.textTheme.titleMedium,
+                            overflow: .ellipsis,
+                          ),
+                        if (!authState.isAuthenticated)
+                          Text(
+                            'Guest',
+                            style: theme.textTheme.titleMedium,
+                            overflow: .ellipsis,
+                          ),
                       ],
                     ),
                   ],
@@ -87,6 +95,19 @@ class ProfilePage extends ConsumerWidget {
                       child: Text("Login", style: theme.textTheme.titleSmall),
                     ),
                   ),
+                ListTile(
+                  contentPadding: .zero,
+                  leading: TextButton(
+                    style: ElevatedButton.styleFrom(padding: .zero),
+                    onPressed: () {
+                      context.push(EditProfilePage.path);
+                    },
+                    child: Text("Profile", style: theme.textTheme.titleSmall),
+                  ),
+                ),
+
+                0.4.sh.verticalSpace,
+
                 if (authState.isAuthenticated)
                   ListTile(
                     contentPadding: .zero,

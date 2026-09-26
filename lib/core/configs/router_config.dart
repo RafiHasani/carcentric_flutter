@@ -2,6 +2,7 @@ import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/presentation/pages/add_car_page.dart';
 import 'package:carcentric/presentation/pages/car_details_page.dart';
+import 'package:carcentric/presentation/pages/edit_profile_page.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/pages/login_page.dart';
 import 'package:carcentric/presentation/pages/map_page.dart';
@@ -144,6 +145,13 @@ final routes = [
     path: AddCarPage.path,
     builder: (context, state) {
       return AddCarPage();
+    },
+  ),
+
+  GoRoute(
+    path: EditProfilePage.path,
+    builder: (context, state) {
+      return EditProfilePage();
     },
   ),
 ];

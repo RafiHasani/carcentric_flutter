@@ -1,11 +1,13 @@
 import 'dart:io';
-
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/presentation/providers/car_provider.dart';
+import 'package:carcentric/presentation/providers/home_provider.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
+import 'package:carcentric/presentation/widgets/svg_network_widget.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,7 @@ import 'package:image_picker/image_picker.dart';
 
 class AddCarPage extends ConsumerStatefulWidget {
   static const String path = '/AddCarPage';
+
   const AddCarPage({super.key});
 
   @override
@@ -21,10 +24,43 @@ class AddCarPage extends ConsumerStatefulWidget {
 }
 
 class AddCarPageState extends ConsumerState<AddCarPage> {
+  final addCarFormKey = GlobalKey<FormState>();
+
+  // Controllers
+  final titleController = TextEditingController();
+  final brandController = TextEditingController();
+  final modelController = TextEditingController();
+  final addressLine1Controller = TextEditingController();
+  final addressLine2Controller = TextEditingController();
+
+  String? selectedYear;
+  String? selectedCity;
+  CarBrandModel? selectedBrand;
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    brandController.dispose();
+    modelController.dispose();
+    addressLine1Controller.dispose();
+    addressLine2Controller.dispose();
+
+    super.dispose();
+  }
+
+  String? requiredValidator(String? value, String fieldName) {
+    if (value == null || value.trim().isEmpty) {
+      return '$fieldName is required';
+    }
+
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = ref.read(appThemeDataProvider);
     final carProviderState = ref.watch(carProvider);
+    final carBrands = ref.watch(homePageProvider);
 
     final provider = ref.read(carProvider.notifier);
 
@@ -34,119 +70,249 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
         action: [],
         backButton: () {},
       ),
-      body: LoaderWidget(
-        isLoading:
-            (carProviderState.apiCallStatus == .addingCar ||
-            carProviderState.apiCallStatus == .addingImage ||
-            carProviderState.apiCallStatus == .uploadingImages),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: .all(8.h),
-            child: Column(
-              spacing: 8.h,
-              children: [
-                TextField(
-                  maxLines: 1,
-                  decoration: InputDecoration(hintText: 'Title'),
-                ),
-                TextField(
-                  maxLines: 1,
-                  decoration: InputDecoration(hintText: 'Brand'),
-                ),
-                TextField(
-                  maxLines: 1,
-                  decoration: InputDecoration(hintText: 'Model'),
-                ),
-                DropdownButtonFormField<String>(
-                  hint: Text('Year', style: TextStyle(fontSize: 10.sp)),
-                  dropdownColor: AppColors.containerBackroundColor,
-                  items: Appconfig().carModelYears
-                      .map(
-                        (item) => DropdownMenuItem<String>(
-                          value: item.toString(),
-                          child: Text(
-                            item.toString(),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {},
-                ),
 
-                DropdownButtonFormField<String>(
-                  hint: Text('City', style: TextStyle(fontSize: 10.sp)),
-                  dropdownColor: AppColors.containerBackroundColor,
-                  items: Appconfig().provinceList
-                      .map(
-                        (item) => DropdownMenuItem<String>(
-                          value: item.toString(),
-                          child: Text(
-                            item.toString(),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {},
-                ),
-                TextField(
-                  maxLines: 1,
-                  decoration: InputDecoration(hintText: 'Address line 1'),
-                ),
-                TextField(
-                  decoration: InputDecoration(
-                    hintText: 'Address line 2 (Optional)',
+      body: Form(
+        key: addCarFormKey,
+        child: LoaderWidget(
+          isLoading:
+              (carProviderState.apiCallStatus == .addingCar ||
+              carProviderState.apiCallStatus == .addingImage ||
+              carProviderState.apiCallStatus == .uploadingImages),
+
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: .all(8.h),
+              child: Column(
+                spacing: 8.h,
+                children: [
+                  // Title
+                  TextFormField(
+                    controller: titleController,
+                    maxLines: 1,
+                    decoration: const InputDecoration(hintText: 'Title'),
+                    validator: (value) {
+                      return requiredValidator(value, 'Title');
+                    },
                   ),
-                ),
 
-                SizedBox(
-                  width: 0.9.sw,
-                  child: DottedBorder(
-                    options: RoundedRectDottedBorderOptions(
-                      radius: Radius.circular(16.r),
-                      dashPattern: [10, 8],
-                      strokeWidth: 4,
-                      padding: .all(4.r),
-                      color: theme.colorScheme.onSecondaryFixedVariant,
+                  // Brand
+                  DropdownButtonFormField<CarBrandModel>(
+                    initialValue: selectedBrand,
+                    hint: Text('Brand', style: TextStyle(fontSize: 10.sp)),
+                    dropdownColor: AppColors.containerBackroundColor,
+
+                    items: carBrands.carBrandsResponseModel?.data
+                        ?.map(
+                          (item) => DropdownMenuItem<CarBrandModel>(
+                            value: item,
+                            child: Row(
+                              mainAxisAlignment: .spaceBetween,
+                              children: [
+                                Text(
+                                  item.name ?? '',
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+
+                                SizedBox(
+                                  width: 32.h,
+                                  height: 20.h,
+                                  child: SvgNetworkWidget(
+                                    image: Appconfig().getImageUrl(
+                                      item.logoUrl ?? '',
+                                    ),
+                                    width: 20.h,
+                                    height: 20.h,
+                                    fit: .contain,
+                                    errorWidgetSize: 20.h,
+                                    imageColor: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+
+                    onChanged: (value) {
+                      setState(() {
+                        selectedBrand = value;
+                      });
+                    },
+
+                    validator: (value) {
+                      if (value == null) {
+                        return 'Brand is required';
+                      }
+
+                      return null;
+                    },
+                  ),
+
+                  // Model
+                  TextFormField(
+                    controller: modelController,
+                    maxLines: 1,
+                    decoration: const InputDecoration(hintText: 'Model'),
+                    validator: (value) {
+                      return requiredValidator(value, 'Model');
+                    },
+                  ),
+
+                  // Year
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedYear,
+                    hint: Text('Year', style: TextStyle(fontSize: 10.sp)),
+                    dropdownColor: AppColors.containerBackroundColor,
+
+                    items: Appconfig().carModelYears
+                        .map(
+                          (item) => DropdownMenuItem<String>(
+                            value: item.toString(),
+                            child: Text(
+                              item.toString(),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                        )
+                        .toList(),
+
+                    onChanged: (value) {
+                      setState(() {
+                        selectedYear = value;
+                      });
+                    },
+
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Year is required';
+                      }
+
+                      return null;
+                    },
+                  ),
+
+                  // City
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedCity,
+                    hint: Text('City', style: TextStyle(fontSize: 10.sp)),
+                    dropdownColor: AppColors.containerBackroundColor,
+
+                    items: Appconfig().provinceList
+                        .map(
+                          (item) => DropdownMenuItem<String>(
+                            value: item.toString(),
+                            child: Text(
+                              item.toString(),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                        )
+                        .toList(),
+
+                    onChanged: (value) {
+                      setState(() {
+                        selectedCity = value;
+                      });
+                    },
+
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'City is required';
+                      }
+
+                      return null;
+                    },
+                  ),
+
+                  // Address Line 1
+                  TextFormField(
+                    controller: addressLine1Controller,
+                    maxLines: 1,
+                    decoration: const InputDecoration(
+                      hintText: 'Address line 1',
                     ),
+                    validator: (value) {
+                      return requiredValidator(value, 'Address line 1');
+                    },
+                  ),
 
-                    child: Center(
-                      child: TextButton(
-                        onPressed: () {
-                          provider.pickCarImages();
-                        },
-                        child: Text('Add image'),
+                  // Address Line 2 - Optional
+                  TextFormField(
+                    controller: addressLine2Controller,
+                    maxLines: 1,
+                    decoration: const InputDecoration(
+                      hintText: 'Address line 2 (Optional)',
+                    ),
+                  ),
+
+                  // Images
+                  SizedBox(
+                    width: 0.9.sw,
+                    child: DottedBorder(
+                      options: RoundedRectDottedBorderOptions(
+                        radius: Radius.circular(16.r),
+                        dashPattern: [10, 8],
+                        strokeWidth: 4,
+                        padding: .all(4.r),
+                        color: theme.colorScheme.onSecondaryFixedVariant,
+                      ),
+                      child: Center(
+                        child: TextButton(
+                          onPressed: () {
+                            provider.pickCarImages();
+                          },
+                          child: const Text('Add image'),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                if (carProviderState.carImageList.isNotEmpty)
-                  SizedBox(
-                    height: 150.h,
-                    child: ListView.builder(
-                      scrollDirection: .horizontal,
-                      itemCount: carProviderState.carImageList.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final image = carProviderState.carImageList.elementAt(
-                          index,
-                        );
-                        return ImageCardViewWidget(image: image);
-                      },
+                  if (carProviderState.carImageList.isNotEmpty)
+                    SizedBox(
+                      height: 150.h,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: carProviderState.carImageList.length,
+                        itemBuilder: (context, index) {
+                          final image = carProviderState.carImageList.elementAt(
+                            index,
+                          );
+
+                          return ImageCardViewWidget(image: image);
+                        },
+                      ),
                     ),
-                  ),
 
-                20.verticalSpace,
-              ],
+                  20.verticalSpace,
+                ],
+              ),
             ),
           ),
         ),
       ),
+
       persistentFooterButtons: [
         SizedBox(
           width: 0.9.sw,
-          child: ElevatedButton(onPressed: () {}, child: Text('Submit')),
+          child: ElevatedButton(
+            onPressed: () {
+              final isValid = addCarFormKey.currentState?.validate() ?? false;
+
+              if (!isValid) {
+                return;
+              }
+
+              // Form is valid here.
+              debugPrint('Title: ${titleController.text}');
+              debugPrint('Brand: ${brandController.text}');
+              debugPrint('Model: ${modelController.text}');
+              debugPrint('Year: $selectedYear');
+              debugPrint('City: $selectedCity');
+              debugPrint('Address 1: ${addressLine1Controller.text}');
+              debugPrint('Address 2: ${addressLine2Controller.text}');
+            },
+            child: const Text('Submit'),
+          ),
         ),
       ],
     );

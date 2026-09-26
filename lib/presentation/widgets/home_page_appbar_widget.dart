@@ -41,11 +41,18 @@ class HomePageAppbarWidget extends ConsumerWidget {
                     Appconfig().getGreetingMsg(),
                     style: theme.textTheme.bodySmall,
                   ),
-                  Text(
-                    authState.user?.name ?? 'Guest',
-                    style: theme.textTheme.titleMedium,
-                    overflow: .ellipsis,
-                  ),
+                  if (authState.isAuthenticated)
+                    Text(
+                      authState.user?.name ?? 'Guest',
+                      style: theme.textTheme.titleMedium,
+                      overflow: .ellipsis,
+                    ),
+                  if (!authState.isAuthenticated)
+                    Text(
+                      'Guest',
+                      style: theme.textTheme.titleMedium,
+                      overflow: .ellipsis,
+                    ),
                 ],
               ),
             ],

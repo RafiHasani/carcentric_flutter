@@ -9,6 +9,7 @@ class Appconfig {
   Appconfig._internal();
 
   final String baseUrl = 'http://localhost:3000';
+  final String minioBaseUrl = 'http://localhost:9000/';
 
   String? token;
   UserModel? user;
@@ -20,6 +21,10 @@ class Appconfig {
     2026 - 1990 + 1,
     (index) => 1990 + index,
   );
+
+  String getImageUrl(String imagePath) {
+    return '$minioBaseUrl$imagePath';
+  }
 
   List<String> provinceList = [
     "Badakhshan",
