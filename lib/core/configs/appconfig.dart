@@ -1,4 +1,5 @@
 import 'package:carcentric/core/models/user_model.dart';
+import 'package:mime/mime.dart';
 
 class Appconfig {
   static final Appconfig _singleton = Appconfig._internal();
@@ -8,7 +9,7 @@ class Appconfig {
 
   Appconfig._internal();
 
-  final String baseUrl = 'http://localhost:3000';
+  final String baseUrl = 'http://localhost:3000/';
   final String minioBaseUrl = 'http://localhost:9000/';
 
   String? token;
@@ -24,6 +25,14 @@ class Appconfig {
 
   String getImageUrl(String imagePath) {
     return '$minioBaseUrl$imagePath';
+  }
+
+  String getFileContentType(String path) {
+    // Pass the file path into the lookup function
+    final String? contentType = lookupMimeType(path);
+
+    // Return the content type, or a fallback default if it cannot be determined
+    return contentType ?? 'application/octet-stream';
   }
 
   List<String> provinceList = [

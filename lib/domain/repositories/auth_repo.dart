@@ -1,3 +1,4 @@
+import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/network/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/auth_response_model.dart';
@@ -14,6 +15,10 @@ abstract class AuthRepo {
 
   Future<Either<ErrorModel, UpdateResponseModel>> updateProfile(
     Map<String, dynamic> body,
+  );
+
+  Future<Either<ErrorModel, AuthResponseModel>> updateProfilePhoto(
+    FileUploadModel fileUpload,
   );
 
   Future<Either<ErrorModel, Response<dynamic>>> changePassword(

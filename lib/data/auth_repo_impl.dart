@@ -1,4 +1,5 @@
 import 'package:carcentric/core/constants/endpoints.dart';
+import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/network/dio_provider.dart';
 import 'package:carcentric/core/network/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
@@ -189,6 +190,38 @@ class AuthRepoImpl implements AuthRepo {
         //     statusCode: response.statusCode ?? 400,
         //   ),
         // );
+      }
+    } on DioException catch (e) {
+      return Left(e.error as ErrorModel);
+    }
+  }
+
+  @override
+  Future<Either<ErrorModel, AuthResponseModel>> updateProfilePhoto(
+    FileUploadModel fileUpload,
+  ) async {
+    final Map<String, dynamic> formDataMap = {};
+
+    formDataMap['file'] = await MultipartFile.fromFile(fileUpload.uploadUrl);
+
+    // Wrap inside FormData
+    final formData = FormData.fromMap(formDataMap);
+    try {
+      final response = await dio.post(
+        Endpoints.uploadProfilePhoto,
+        data: formData,
+      );
+
+      if (response.statusCode == 204 || response.statusCode == 201) {
+        final responseModel = AuthResponseModel.fromJson(response.data);
+        return Right(responseModel);
+      } else {
+        return left(
+          ErrorModel(
+            error: response.statusMessage ?? 'Something went wrong',
+            statusCode: response.statusCode ?? 400,
+          ),
+        );
       }
     } on DioException catch (e) {
       return Left(e.error as ErrorModel);

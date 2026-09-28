@@ -9,4 +9,6 @@ class Endpoints {
   static const String signup = '/auth/signup';
   static const String updateProfile = '/user/profile';
   static const String changePassword = '/user/profile';
+
+  static const String uploadProfilePhoto = 'users/uploadprofile';
 }

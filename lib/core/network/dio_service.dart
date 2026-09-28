@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:carcentric/core/app_providers/network_stats_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/network/dio_interceptor.dart';
@@ -92,15 +91,8 @@ class DioService {
 
   Future<Response> uploadFile({
     required String path,
-    required File file,
-    String fileKey = 'file',
-    Map<String, dynamic>? data,
+    required FormData formData,
   }) async {
-    final formData = FormData.fromMap({
-      ...?data,
-      fileKey: await MultipartFile.fromFile(file.path),
-    });
-
     return _dio.post(path, data: formData);
   }
 }

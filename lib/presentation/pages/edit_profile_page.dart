@@ -1,8 +1,7 @@
-import 'dart:io';
-
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
+import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
-import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/hide_keyboard_widget.dart';
 import 'package:flutter/material.dart';
@@ -11,14 +10,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EditProfilePage extends ConsumerWidget {
   static const String path = '/EditProfilePage';
-  EditProfilePage({super.key});
-
-  File? file;
+  const EditProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.read(appThemeDataProvider);
     final authState = ref.watch(authProvider);
+
+    final provider = ref.read(authProvider.notifier);
+
     return Scaffold(
       appBar: CustomAppBarWidget(
         title: 'Edit Profile',
@@ -40,29 +40,47 @@ class EditProfilePage extends ConsumerWidget {
                   child: Stack(
                     clipBehavior: .hardEdge,
                     children: [
-                      Center(
-                        child: CircleAvatar(
-                          radius: 42.r,
-                          child: CachedNetworkImageWidget(
-                            image: authState.user?.avatar ?? '',
-                          ),
-                        ),
-                      ),
-                      if (file != null)
+                      if (authState.updateProfileImage == null)
                         Center(
                           child: CircleAvatar(
                             radius: 42.r,
-                            child: Image.file(File('')),
+                            backgroundImage: CachedNetworkImageProvider(
+                              Appconfig().user?.avatar ?? '',
+                            ),
+                          ),
+                        ),
+                      if (authState.updateProfileImage != null)
+                        Center(
+                          child: CircleAvatar(
+                            radius: 42.r,
+                            backgroundImage: Image.file(
+                              authState.updateProfileImage!,
+                              fit: .contain,
+                            ).image,
                           ),
                         ),
                       Align(
                         alignment: .bottomCenter,
-                        child: TextButton(
-                          onPressed: () {},
-                          child: Text(
-                            'Edit',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onInverseSurface,
+                        child: InkWell(
+                          onTap: () {
+                            provider.updateProfilePhoto();
+                          },
+                          child: Container(
+                            padding: .symmetric(horizontal: 18.w),
+                            margin: .only(bottom: 8.h),
+                            decoration: BoxDecoration(
+                              color: theme.canvasColor,
+                              borderRadius: .only(
+                                bottomLeft: .circular(16.r),
+                                bottomRight: .circular(16.r),
+                              ),
+                            ),
+
+                            child: Text(
+                              'Edit',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSecondaryFixed,
+                              ),
                             ),
                           ),
                         ),

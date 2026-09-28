@@ -1,10 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/presentation/pages/add_car_page.dart';
 import 'package:carcentric/presentation/pages/login_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
-import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -28,8 +28,8 @@ class HomePageAppbarWidget extends ConsumerWidget {
             children: [
               CircleAvatar(
                 radius: 20.r,
-                child: CachedNetworkImageWidget(
-                  image: authState.user?.avatar ?? '',
+                backgroundImage: CachedNetworkImageProvider(
+                  authState.user?.avatar ?? '',
                 ),
               ),
 

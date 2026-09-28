@@ -1,15 +1,20 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:carcentric/core/app_providers/shared_pref_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/contants.dart';
+import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/models/user_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/data/auth_repo_impl.dart';
 import 'package:carcentric/domain/repositories/auth_repo.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:path/path.dart' as p;
 
 final authProvider = NotifierProvider<AuthNotifier, AuthProviderState>(
   AuthNotifier.new,
@@ -146,73 +151,6 @@ class AuthNotifier extends Notifier<AuthProviderState> {
     }
   }
 
-  // Future<void> verifyCode(String phone, String otp) async {
-  //   try {
-  //     state = state.copyWith(authState: .verifyingCode);
-
-  //     final response = await repo.verifyCode({"phone": phone, "otp": otp});
-
-  //     return response.fold(
-  //       (error) {
-  //         state = state.copyWith(
-  //           errorMessage: error,
-  //           authState: .verifyCodeFaild,
-  //         );
-  //       },
-  //       (response) async {
-  //         Appconfig().user = response.user;
-  //         Appconfig().token = response.token;
-
-  //         await storeToLocal(user: response.user!, token: response.token!);
-  //       },
-  //     );
-  //   } catch (e) {
-  //     state = state.copyWith(
-  //       errorMessage: ErrorModel(
-  //         error: 'Something went wrong',
-  //         statusCode: 400,
-  //       ),
-  //       authState: .verifyCodeFaild,
-  //     );
-  //   }
-  // }
-
-  // Future<void> getAuthedUser() async {
-  //   try {
-  //     state = state.copyWith(authState: .loadingProfile);
-
-  //     final response = await repo.getAuthedUser();
-
-  //     return response.fold(
-  //       (error) {
-  //         state = state.copyWith(
-  //           errorMessage: error,
-  //           authState: .loadingProfileFaild,
-  //         );
-  //       },
-  //       (response) async {
-  //         if (response.user != null) {
-  //           Appconfig().user = response.user;
-  //           await storeAuthinLocalStorage(Appconfig().token!, response.user!);
-  //           state = state = state.copyWith(
-  //             authState: .loadingProfileSuccess,
-  //             user: response.user!,
-  //             authToken: Appconfig().token,
-  //           );
-  //         }
-  //       },
-  //     );
-  //   } catch (e) {
-  //     state = state.copyWith(
-  //       errorMessage: ErrorModel(
-  //         error: 'Something went wrong',
-  //         statusCode: 400,
-  //       ),
-  //       authState: .loadingProfileFaild,
-  //     );
-  //   }
-  // }
-
   Future<void> storeToLocal({
     required UserModel user,
     required String token,
@@ -257,39 +195,83 @@ class AuthNotifier extends Notifier<AuthProviderState> {
     }
   }
 
-  // Future<void> updateProfile(Map<String, Object?> body) async {
-  //   try {
-  //     state = state.copyWith(authState: .updatingProfile);
+  Future<void> updateProfilePhoto() async {
+    state = state.copyWith(authState: .uploadingProfilePhoto);
 
-  //     final response = await repo.updateProfile(body);
+    final image = await changeProfilePhoto();
 
-  //     return response.fold(
-  //       (error) {
-  //         state = state.copyWith(
-  //           errorMessage: error,
-  //           authState: .updatingFailed,
-  //         );
-  //       },
-  //       (response) async {
-  //         await storeToLocal(user: response.user!, token: Appconfig().token!);
+    if (image == null) return;
+    final filename = p.basename(image.path);
 
-  //         state = state.copyWith(
-  //           authState: .updatingSuccess,
-  //           user: response.user,
-  //           authToken: Appconfig().token,
-  //         );
-  //       },
-  //     );
-  //   } catch (e) {
-  //     state = state.copyWith(
-  //       errorMessage: ErrorModel(
-  //         error: 'Something went wrong',
-  //         statusCode: 400,
-  //       ),
-  //       authState: .updatingFailed,
-  //     );
-  //   }
-  // }
+    final uploadImage = FileUploadModel(
+      fileName: filename,
+      fileKey: filename,
+      uploadUrl: image.path,
+    );
+
+    final response = await repo.updateProfilePhoto(uploadImage);
+
+    response.fold(
+      (error) {
+        state = state.copyWith(
+          errorMessage: error,
+          authState: .uploadingProfilePhotoFailed,
+        );
+      },
+      (response) async {
+        final token = Appconfig().token;
+        await storeToLocal(user: response.user!, token: token!);
+        state = state.copyWith(
+          authState: .uploadingProfilePhotoSuccess,
+          user: response.user,
+        );
+      },
+    );
+  }
+
+  Future<void> updateProfile(Map<String, Object?> body) async {
+    try {
+      state = state.copyWith(authState: .updatingProfile);
+
+      final response = await repo.updateProfile(body);
+
+      response.fold(
+        (error) {
+          state = state.copyWith(
+            errorMessage: error,
+            authState: .updatingFailed,
+          );
+        },
+        (response) async {
+          await storeToLocal(user: response.user!, token: Appconfig().token!);
+
+          state = state.copyWith(
+            authState: .updatingSuccess,
+            user: response.user,
+            authToken: Appconfig().token,
+          );
+        },
+      );
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: ErrorModel(
+          error: 'Something went wrong',
+          statusCode: 400,
+        ),
+        authState: .updatingFailed,
+      );
+    }
+  }
+
+  Future<File?> changeProfilePhoto() async {
+    final image = await ImagePicker().pickImage(source: .gallery);
+    if (image != null) {
+      File? file = File(image.path);
+      state = state.copyWith(updateProfileImage: file);
+      return file;
+    }
+    return null;
+  }
 
   Future<void> changePassword(Map<String, Object?> body) async {
     try {
@@ -326,6 +308,7 @@ class AuthProviderState extends Equatable {
   final bool isAuthenticated;
   final AuthState authState;
   final ErrorModel? errorMessage;
+  final File? updateProfileImage;
 
   const AuthProviderState({
     this.authToken,
@@ -333,6 +316,7 @@ class AuthProviderState extends Equatable {
     this.isAuthenticated = false,
     this.authState = AuthState.idle,
     this.errorMessage,
+    this.updateProfileImage,
   });
 
   const AuthProviderState.initial()
@@ -340,7 +324,8 @@ class AuthProviderState extends Equatable {
       isAuthenticated = false,
       user = null,
       authToken = null,
-      errorMessage = null;
+      errorMessage = null,
+      updateProfileImage = null;
 
   AuthProviderState copyWith({
     String? authToken,
@@ -348,6 +333,7 @@ class AuthProviderState extends Equatable {
     bool? isAuthenticated,
     AuthState? authState,
     ErrorModel? errorMessage,
+    File? updateProfileImage,
   }) {
     return AuthProviderState(
       authToken: authToken ?? this.authToken,
@@ -355,6 +341,7 @@ class AuthProviderState extends Equatable {
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
       authState: authState ?? this.authState,
       errorMessage: errorMessage ?? this.errorMessage,
+      updateProfileImage: updateProfileImage ?? this.updateProfileImage,
     );
   }
 
@@ -365,6 +352,7 @@ class AuthProviderState extends Equatable {
     authState,
     errorMessage,
     authToken,
+    updateProfileImage,
   ];
 }
 
@@ -391,9 +379,15 @@ enum AuthState {
   loginFailed,
   loginSuccess,
 
+  //update profile
   updatingProfile,
   updatingFailed,
   updatingSuccess,
+
+  // update profile photo
+  uploadingProfilePhoto,
+  uploadingProfilePhotoFailed,
+  uploadingProfilePhotoSuccess,
   // register
   registering,
   registerFailed,
