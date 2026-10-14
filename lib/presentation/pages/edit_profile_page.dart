@@ -1,23 +1,154 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
+import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/extensions/context_extension.dart';
+import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/hide_keyboard_widget.dart';
+import 'package:carcentric/presentation/widgets/loader_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
-class EditProfilePage extends ConsumerWidget {
+class EditProfilePage extends ConsumerStatefulWidget {
   static const String path = '/EditProfilePage';
+
   const EditProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ConsumerStatefulWidget> createState() =>
+      _EditProfilePageState();
+}
+
+class _EditProfilePageState extends ConsumerState<EditProfilePage> {
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController photoController = TextEditingController();
+  final TextEditingController address1Controller = TextEditingController();
+  final TextEditingController address2Controller = TextEditingController();
+
+  String? selectedCity;
+  @override
+  void initState() {
+    super.initState();
+
+    final authState = ref.read(authProvider);
+    final user = authState.user;
+
+    nameController.text = user?.name ?? '';
+    photoController.text = user?.phone ?? '';
+
+    final addresses = user?.address;
+
+    if (addresses != null && addresses.isNotEmpty) {
+      address1Controller.text = addresses[0];
+    }
+
+    if (addresses != null && addresses.length > 1) {
+      address2Controller.text = addresses[1];
+    }
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    photoController.dispose();
+    address1Controller.dispose();
+    address2Controller.dispose();
+
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Validators
+  // ---------------------------------------------------------------------------
+
+  String? validateName(String? value) {
+    final text = value?.trim() ?? '';
+
+    // Optional field: don't validate if empty.
+    if (text.isEmpty) {
+      return null;
+    }
+
+    if (text.length < 2) {
+      return 'Name must be at least 2 characters';
+    }
+
+    if (text.length > 50) {
+      return 'Name cannot exceed 50 characters';
+    }
+
+    return null;
+  }
+
+  String? validatePhone(String? value) {
+    final text = value?.trim() ?? '';
+
+    // Optional field: don't validate if empty.
+    if (text.isEmpty) {
+      return null;
+    }
+
+    // Allows:
+    // +937XXXXXXXX
+    // 07XXXXXXXX
+    // 937XXXXXXXX
+    final phoneRegex = RegExp(r'^\+?[0-9]{9,15}$');
+
+    if (!phoneRegex.hasMatch(text)) {
+      return 'Please enter a valid phone number';
+    }
+
+    return null;
+  }
+
+  String? validateAddress(String? value) {
+    final text = value?.trim() ?? '';
+
+    // Optional field: don't validate if empty.
+    if (text.isEmpty) {
+      return null;
+    }
+
+    if (text.length < 3) {
+      return 'Address must be at least 3 characters';
+    }
+
+    if (text.length > 150) {
+      return 'Address cannot exceed 150 characters';
+    }
+
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = ref.read(appThemeDataProvider);
     final authState = ref.watch(authProvider);
-
     final provider = ref.read(authProvider.notifier);
+
+    ref.listen(authProvider, (pre, next) async {
+      if (next.authState == .uploadingProfilePhotoFailed) {
+        context.showMySnackBar(
+          content: next.errorMessage?.error ?? 'Updating profile photo failed',
+        );
+      } else if (next.authState == .updatingFailed) {
+        context.showMySnackBar(
+          content: next.errorMessage?.error ?? 'Updating profile failed',
+        );
+      } else if (next.authState == .uploadingProfilePhotoSuccess) {
+        await context.showMySnackBar(content: 'Update profile successfully');
+        gotoHome();
+      } else if (next.authState == .updatingSuccess) {
+        await context.showMySnackBar(content: 'Update profile successfully');
+        gotoHome();
+      }
+    });
 
     return Scaffold(
       appBar: CustomAppBarWidget(
@@ -26,85 +157,161 @@ class EditProfilePage extends ConsumerWidget {
         backButton: () {},
       ),
       body: HideKeyboardWidget(
-        child: Padding(
-          padding: .all(8.r),
-          child: Column(
-            spacing: 4.h,
-            children: [
-              24.verticalSpace,
-              Center(
-                child: Container(
-                  height: 100.h,
-                  width: 100.w,
-                  alignment: .topCenter,
-                  child: Stack(
-                    clipBehavior: .hardEdge,
-                    children: [
-                      if (authState.updateProfileImage == null)
-                        Center(
-                          child: CircleAvatar(
-                            radius: 42.r,
-                            backgroundImage: CachedNetworkImageProvider(
-                              Appconfig().user?.avatar ?? '',
-                            ),
-                          ),
-                        ),
-                      if (authState.updateProfileImage != null)
-                        Center(
-                          child: CircleAvatar(
-                            radius: 42.r,
-                            backgroundImage: Image.file(
-                              authState.updateProfileImage!,
-                              fit: .contain,
-                            ).image,
-                          ),
-                        ),
-                      Align(
-                        alignment: .bottomCenter,
-                        child: InkWell(
-                          onTap: () {
-                            provider.updateProfilePhoto();
-                          },
-                          child: Container(
-                            padding: .symmetric(horizontal: 18.w),
-                            margin: .only(bottom: 8.h),
-                            decoration: BoxDecoration(
-                              color: theme.canvasColor,
-                              borderRadius: .only(
-                                bottomLeft: .circular(16.r),
-                                bottomRight: .circular(16.r),
+        child: LoaderWidget(
+          isLoading: authState.authState == .updatingProfile,
+          child: Padding(
+            padding: .all(8.r),
+            child: Form(
+              key: formKey,
+              child: Column(
+                spacing: 8.h,
+                children: [
+                  24.verticalSpace,
+
+                  Center(
+                    child: Container(
+                      height: 100.h,
+                      width: 100.w,
+                      alignment: .topCenter,
+                      child: Stack(
+                        clipBehavior: .hardEdge,
+                        children: [
+                          if (authState.updateProfileImage == null)
+                            Center(
+                              child: CircleAvatar(
+                                radius: 42.r,
+                                backgroundImage: CachedNetworkImageProvider(
+                                  Appconfig().user?.avatar ?? '',
+                                ),
                               ),
                             ),
 
-                            child: Text(
-                              'Edit',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSecondaryFixed,
+                          if (authState.updateProfileImage != null)
+                            Center(
+                              child: CircleAvatar(
+                                radius: 42.r,
+                                backgroundImage: Image.file(
+                                  authState.updateProfileImage!,
+                                  fit: .contain,
+                                ).image,
+                              ),
+                            ),
+
+                          Align(
+                            alignment: .bottomCenter,
+                            child: InkWell(
+                              onTap: () {
+                                provider.updateProfilePhoto();
+                              },
+                              child: Container(
+                                padding: .symmetric(horizontal: 18.w),
+                                margin: .only(bottom: 8.h),
+                                decoration: BoxDecoration(
+                                  color: theme.canvasColor,
+                                  borderRadius: .only(
+                                    bottomLeft: .circular(16.r),
+                                    bottomRight: .circular(16.r),
+                                  ),
+                                ),
+                                child: Text(
+                                  'Edit',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSecondaryFixed,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
+
+                  TextFormField(
+                    controller: nameController,
+                    decoration: const InputDecoration(hintText: 'Name'),
+                    validator: validateName,
+                  ),
+
+                  TextFormField(
+                    controller: photoController,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(hintText: 'Phone'),
+                    validator: validatePhone,
+                  ),
+
+                  // City
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedCity,
+                    hint: Text('City', style: TextStyle(fontSize: 10.sp)),
+                    dropdownColor: AppColors.containerBackroundColor,
+
+                    items: Appconfig().provinceList
+                        .map(
+                          (item) => DropdownMenuItem<String>(
+                            value: item.toString(),
+                            child: Text(
+                              item.toString(),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                        )
+                        .toList(),
+
+                    onChanged: (value) {
+                      setState(() {
+                        selectedCity = value;
+                      });
+                    },
+                  ),
+
+                  TextFormField(
+                    controller: address1Controller,
+                    decoration: const InputDecoration(hintText: 'Address 1'),
+                    validator: validateAddress,
+                  ),
+
+                  TextFormField(
+                    controller: address2Controller,
+                    decoration: const InputDecoration(hintText: 'Address 2'),
+                    validator: validateAddress,
+                  ),
+
+                  8.verticalSpace,
+
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: Size(double.infinity, 42.h),
+                    ),
+                    onPressed: () {
+                      final isValid = formKey.currentState!.validate();
+
+                      if (!isValid) {
+                        return;
+                      }
+
+                      provider.updateProfile({
+                        "name": nameController.text.trim(),
+                        "phone": photoController.text.trim(),
+                        "address": {
+                          "address1": address1Controller.text.trim(),
+                          "address2": address2Controller.text.trim(),
+                          "city": selectedCity,
+                        },
+                      });
+                    },
+                    child: const Text('Update'),
+                  ),
+                ],
               ),
-              TextFormField(decoration: InputDecoration(hintText: 'Name')),
-              TextFormField(decoration: InputDecoration(hintText: 'Phone')),
-              TextFormField(decoration: InputDecoration(hintText: 'Address 1')),
-              TextFormField(decoration: InputDecoration(hintText: 'Address 2')),
-              8.verticalSpace,
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: Size(double.infinity, 42.h),
-                ),
-                onPressed: () {},
-                child: Text('Update'),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  gotoHome() {
+    context.go(HomePage.path);
   }
 }

@@ -23,15 +23,4 @@ class CarBrandModel {
     isActive = json['isActive'];
     createdAt = json['createdAt'];
   }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['name'] = name;
-    data['slug'] = slug;
-    data['logoUrl'] = logoUrl;
-    data['isActive'] = isActive;
-    data['createdAt'] = createdAt;
-    return data;
-  }
 }

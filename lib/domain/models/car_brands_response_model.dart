@@ -24,15 +24,4 @@ class CarBrandsResponseModel {
     message = json['message'];
     error = json['error'];
   }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (this.data != null) {
-      data['data'] = this.data!.map((v) => v.toJson()).toList();
-    }
-    data['statusCode'] = statusCode;
-    data['message'] = message;
-    data['error'] = error;
-    return data;
-  }
 }
