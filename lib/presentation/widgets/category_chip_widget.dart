@@ -3,7 +3,7 @@ import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/core/utils/context_extension.dart';
 import 'package:carcentric/presentation/widgets/svg_network_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BrandsChipWidget extends StatelessWidget {

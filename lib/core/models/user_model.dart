@@ -1,10 +1,12 @@
+import 'package:carcentric/core/models/address_model.dart';
+
 class UserModel {
   String? id;
   String? name;
   String? username;
   String? role;
   String? avatar;
-  List<String>? address;
+  Address? address;
   String? phone;
   String? createdAt;
   String? updatedAt;
@@ -23,25 +25,10 @@ class UserModel {
     this.accessToken,
   });
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'username': username,
-      'role': role,
-      'avatar': avatar,
-      'address': address,
-      'phone': phone,
-      'createdAt': createdAt,
-      'updatedAt': updatedAt,
-      'accessToken': accessToken,
-    };
-  }
-
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    List<String> addres = [];
+    Address addres = .new();
     if (json['address'] != null) {
-      addres = List<String>.from(json['address']);
+      addres = Address.fromJson(json['address']);
     }
 
     return UserModel(
@@ -58,29 +45,18 @@ class UserModel {
     );
   }
 
-  UserModel copyWith({
-    String? id,
-    String? name,
-    String? username,
-    String? role,
-    String? avatar,
-    List<String>? address,
-    String? phone,
-    String? createdAt,
-    String? updatedAt,
-    String? accessToken,
-  }) {
-    return UserModel(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      username: username ?? this.username,
-      role: role ?? this.role,
-      avatar: avatar ?? this.avatar,
-      address: address ?? this.address ?? [],
-      phone: phone ?? this.phone,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      accessToken: accessToken ?? this.accessToken,
-    );
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'username': username,
+      'role': role,
+      'avatar': avatar,
+      'address': address?.toJson(),
+      'phone': phone,
+      'createdAt': createdAt,
+      'updatedAt': updatedAt,
+      'accessToken': accessToken,
+    };
   }
 }

@@ -68,35 +68,7 @@ class AuthRepoImpl implements AuthRepo {
     Map<String, dynamic> body,
   ) async {
     try {
-      // Base payload
-      final Map<String, dynamic> payload = {
-        'name': body['name']?.toString().trim(),
-        'last_name': body['last_name']?.toString().trim(),
-        'dob': body['dob']?.toString().trim(),
-        'address': body['address']?.toString().trim(),
-        'is_producer': body['is_producer'] ? '1' : '0',
-        'email': body['email']?.toString().trim(),
-        'phone': body['phone']?.toString().trim(),
-      };
-
-      if (body['is_producer'] ?? false) {
-        payload['bio'] = body['bio']?.toString().trim();
-      }
-
-      if (body['avatar'] != null && body['avatar'] is String) {
-        payload['avatar'] = await MultipartFile.fromFile(
-          body['avatar'],
-          filename: body['avatar'].split('/').last,
-        );
-      }
-
-      final formData = FormData.fromMap(payload);
-
-      final response = await dio.post(
-        Endpoints.updateProfile,
-        data: formData,
-        options: Options(contentType: 'multipart/form-data'),
-      );
+      final response = await dio.patch(Endpoints.updateProfile, data: body);
 
       if (response.statusCode == 200) {
         final updateResponseModel = UpdateResponseModel.fromJson(response.data);

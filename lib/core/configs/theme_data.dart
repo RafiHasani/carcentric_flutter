@@ -1,6 +1,6 @@
 import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/constants/text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
   static ThemeData get lightThemeData => ThemeData(
@@ -13,9 +13,9 @@ class AppTheme {
     textTheme: _lightTextTheme,
     inputDecorationTheme: inputFormThemeLight,
     appBarTheme: appBarTheme,
-    // iconTheme: const IconThemeData(color: Colors.black, size: 20),
     iconButtonTheme: _iconButtonThemelight,
     hintColor: AppColors.lightHintColor,
+    colorScheme: colorSchemeLight,
   );
 
   static ThemeData get darkThemeData => ThemeData(
@@ -27,9 +27,9 @@ class AppTheme {
     textTheme: _darkTextTheme,
     inputDecorationTheme: inputFormThemeDark,
     appBarTheme: appBarThemeLight,
-    // iconTheme: const IconThemeData(color: Colors.white, size: 20),
     iconButtonTheme: _iconButtonThemeDark,
     hintColor: AppColors.darkHintColor,
+    colorScheme: colorSchemeDark,
   );
 
   static final AppBarTheme appBarTheme = AppBarTheme(
@@ -157,5 +157,15 @@ class AppTheme {
       foregroundColor: AppColors.whiteColor,
       shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(56)),
     ),
+  );
+
+  static final colorSchemeLight = ColorScheme.light(
+    primaryContainer: AppColors.containerBackroundColorLight,
+    onSurfaceVariant: AppColors.containerBackroundColorLight,
+  );
+
+  static final colorSchemeDark = ColorScheme.dark(
+    primaryContainer: AppColors.containerBackroundColor,
+    onSurfaceVariant: AppColors.containerBackroundColor,
   );
 }

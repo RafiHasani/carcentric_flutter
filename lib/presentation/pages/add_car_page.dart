@@ -9,7 +9,7 @@ import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
 import 'package:carcentric/presentation/widgets/svg_network_widget.dart';
 import 'package:dotted_border/dotted_border.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -61,8 +61,6 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
     final theme = ref.read(appThemeDataProvider);
     final carProviderState = ref.watch(carProvider);
     final carBrands = ref.watch(homePageProvider);
-
-    final provider = ref.read(carProvider.notifier);
 
     return Scaffold(
       appBar: CustomAppBarWidget(
@@ -259,7 +257,7 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
                       child: Center(
                         child: TextButton(
                           onPressed: () {
-                            provider.pickCarImages();
+                            pickImageToUpload();
                           },
                           child: const Text('Add image'),
                         ),
@@ -270,16 +268,19 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
                   if (carProviderState.carImageList.isNotEmpty)
                     SizedBox(
                       height: 150.h,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: carProviderState.carImageList.length,
-                        itemBuilder: (context, index) {
-                          final image = carProviderState.carImageList.elementAt(
-                            index,
-                          );
+                      child: LoaderWidget(
+                        isLoading:
+                            carProviderState.apiCallStatus == .gettingUploadUrl,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: carProviderState.carImageList.length,
+                          itemBuilder: (context, index) {
+                            final image = carProviderState.carImageList
+                                .elementAt(index);
 
-                          return ImageCardViewWidget(image: image);
-                        },
+                            return ImageCardViewWidget(image: image);
+                          },
+                        ),
                       ),
                     ),
 
@@ -316,6 +317,15 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
         ),
       ],
     );
+  }
+
+  Future<void> pickImageToUpload() async {
+    final provider = ref.read(carProvider.notifier);
+    await provider.pickCarImages();
+    final images = ref.read(carProvider).carImageList;
+    if (images.isNotEmpty) {
+      await provider.gettingUploadUrls(images);
+    }
   }
 }
 

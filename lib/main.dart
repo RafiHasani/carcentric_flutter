@@ -2,7 +2,7 @@ import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/app_providers/shared_pref_provider.dart';
 import 'package:carcentric/core/configs/router_config.dart';
 import 'package:carcentric/core/configs/theme_data.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';

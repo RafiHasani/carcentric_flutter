@@ -5,14 +5,14 @@ import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:carcentric/presentation/pages/car_details_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 class CarListingWidget extends ConsumerWidget {
-  CarModel item;
-  CarListingWidget({super.key, required this.item});
+  final CarModel item;
+  const CarListingWidget({super.key, required this.item});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -266,6 +266,18 @@ class AuthNotifier extends Notifier<AuthProviderState> {
   Future<File?> changeProfilePhoto() async {
     final image = await ImagePicker().pickImage(source: .gallery);
     if (image != null) {
+      final length = await image.length();
+      if (length > 1000) {
+        state = state.copyWith(
+          errorMessage: ErrorModel(
+            error: 'Maximum image size should be 1MB',
+            statusCode: 400,
+          ),
+          authState: .updatingFailed,
+        );
+        return null;
+      }
+
       File? file = File(image.path);
       state = state.copyWith(updateProfileImage: file);
       return file;

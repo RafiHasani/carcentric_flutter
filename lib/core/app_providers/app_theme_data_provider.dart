@@ -2,7 +2,7 @@ import 'package:carcentric/core/app_providers/app_language_provider.dart';
 import 'package:carcentric/core/app_providers/app_theme_provider.dart';
 import 'package:carcentric/core/configs/theme_data.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final appThemeDataProvider = Provider<ThemeData>((ref) {

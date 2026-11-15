@@ -1,13 +1,16 @@
 import 'package:carcentric/core/constants/endpoints.dart';
 import 'package:carcentric/core/models/car_model.dart';
+import 'package:carcentric/core/models/get_file_upload_url_model.dart';
 import 'package:carcentric/core/network/dio_provider.dart';
 import 'package:carcentric/core/network/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/car_brands_response_model.dart';
+import 'package:carcentric/domain/models/get_file_upload_url_response_model.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:image_picker/image_picker.dart';
 
 final carRepoImplProvider = Provider((ref) {
   return CarRepoImpl(dio: ref.read(dioServiceProvider));
@@ -30,6 +33,43 @@ class CarRepoImpl implements CarRepo {
         final brands = CarBrandsResponseModel.fromJson(json);
 
         return Right(brands);
+      } else {
+        return Left(
+          ErrorModel(
+            error: response.statusMessage ?? '',
+            statusCode: response.statusCode ?? 400,
+          ),
+        );
+      }
+    } on DioException catch (e) {
+      return Left(e.error as ErrorModel);
+    }
+  }
+
+  @override
+  Future<Either<ErrorModel, GetFileUploadUrlResponseModel>> getUploadUrl({
+    required List<XFile> carImageList,
+  }) async {
+    try {
+      final files = carImageList
+          .map(
+            (item) => {
+              GetFileUploadUrlModel(
+                fileName: item.name,
+                contentType: item.mimeType ?? 'image',
+              ).toJson(),
+            },
+          )
+          .toList();
+
+      final response = await dio.post(Endpoints.getUploadUrl, data: files);
+
+      if (response.statusCode == 200) {
+        final json = response.data;
+
+        final fileUploadUrls = GetFileUploadUrlResponseModel.fromJson(json);
+
+        return Right(fileUploadUrls);
       } else {
         return Left(
           ErrorModel(

@@ -5,7 +5,7 @@ import 'package:carcentric/presentation/widgets/hide_keyboard_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
 import 'package:carcentric/presentation/providers/search_provider.dart';
 import 'package:carcentric/presentation/widgets/search_page_card_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

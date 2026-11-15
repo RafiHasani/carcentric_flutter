@@ -7,7 +7,7 @@ import 'package:carcentric/presentation/widgets/car_listing_widget.dart';
 import 'package:carcentric/presentation/widgets/category_chip_widget.dart';
 import 'package:carcentric/presentation/widgets/home_page_appbar_widget.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -52,7 +52,7 @@ class _StateHomePage extends ConsumerState<HomePage> {
     await Future.wait(futures);
   }
 
-  getRecentlyAddedCarsByBrand(CarBrandModel brand) {
+  void getRecentlyAddedCarsByBrand(CarBrandModel brand) {
     ref.read(homePageProvider.notifier).getRecentlyAddedCars(query: brand);
   }
 

@@ -1,5 +1,5 @@
 import 'package:carcentric/core/constants/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TextStyles {
   // --- Light Theme Text Styles (Base Styles) ---

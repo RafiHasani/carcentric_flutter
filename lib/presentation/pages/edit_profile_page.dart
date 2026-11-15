@@ -3,12 +3,13 @@ import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/extensions/context_extension.dart';
+import 'package:carcentric/core/models/address_model.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/hide_keyboard_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -41,15 +42,16 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
     nameController.text = user?.name ?? '';
     photoController.text = user?.phone ?? '';
+    selectedCity = user?.address?.city;
 
     final addresses = user?.address;
 
-    if (addresses != null && addresses.isNotEmpty) {
-      address1Controller.text = addresses[0];
+    if (addresses != null) {
+      address1Controller.text = addresses.addressLine1 ?? '';
     }
 
-    if (addresses != null && addresses.length > 1) {
-      address2Controller.text = addresses[1];
+    if (addresses != null) {
+      address2Controller.text = addresses.addressLine2 ?? '';
     }
   }
 
@@ -207,7 +209,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                                 padding: .symmetric(horizontal: 18.w),
                                 margin: .only(bottom: 8.h),
                                 decoration: BoxDecoration(
-                                  color: theme.canvasColor,
+                                  color: theme.colorScheme.onSurfaceVariant,
                                   borderRadius: .only(
                                     bottomLeft: .circular(16.r),
                                     bottomRight: .circular(16.r),
@@ -290,14 +292,16 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                         return;
                       }
 
+                      final address = Address(
+                        addressLine1: address1Controller.text.trim(),
+                        addressLine2: address2Controller.text.trim(),
+                        city: selectedCity,
+                      );
+
                       provider.updateProfile({
                         "name": nameController.text.trim(),
                         "phone": photoController.text.trim(),
-                        "address": {
-                          "address1": address1Controller.text.trim(),
-                          "address2": address2Controller.text.trim(),
-                          "city": selectedCity,
-                        },
+                        "address": address.toJson(),
                       });
                     },
                     child: const Text('Update'),
@@ -311,7 +315,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     );
   }
 
-  gotoHome() {
+  void gotoHome() {
     context.go(HomePage.path);
   }
 }

@@ -2,7 +2,7 @@ import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/data/place_service.dart';
 import 'package:carcentric/presentation/widgets/circular_progress_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';

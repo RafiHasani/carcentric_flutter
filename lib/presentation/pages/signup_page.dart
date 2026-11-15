@@ -4,7 +4,7 @@ import 'package:carcentric/core/constants/enums.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,17 +17,18 @@ class SignupPage extends ConsumerStatefulWidget {
 
   final TabController tabController;
 
-  SignupPage({super.key, required this.tabController});
-  final TextEditingController nameControler = .new();
-  final TextEditingController usernameController = .new();
-  final TextEditingController passwordController = .new();
-  Role? roleSelected;
+  const SignupPage({super.key, required this.tabController});
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() => _SignupPageState();
 }
 
 class _SignupPageState extends ConsumerState<SignupPage> {
+  final TextEditingController nameControler = .new();
+  final TextEditingController usernameController = .new();
+  final TextEditingController passwordController = .new();
+  Role? roleSelected;
+
   @override
   Widget build(BuildContext context) {
     final GlobalKey<FormState> signupFormKey = GlobalKey<FormState>();
@@ -88,7 +89,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                           spacing: 8.h,
                           children: [
                             TextFormField(
-                              controller: widget.nameControler,
+                              controller: nameControler,
                               decoration: const InputDecoration(
                                 hintText: 'Name',
                               ),
@@ -107,7 +108,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                                   ),
                                 ),
                               ],
-                              controller: widget.usernameController,
+                              controller: usernameController,
                               decoration: const InputDecoration(
                                 hintText: 'Username',
                               ),
@@ -119,7 +120,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                               },
                             ),
                             TextFormField(
-                              controller: widget.passwordController,
+                              controller: passwordController,
                               decoration: const InputDecoration(
                                 hintText: 'Password',
                               ),
@@ -132,7 +133,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                               },
                             ),
                             DropdownButtonFormField<Role>(
-                              initialValue: widget.roleSelected,
+                              initialValue: roleSelected,
                               hint: Text(
                                 'Role',
                                 style: theme.textTheme.bodySmall,
@@ -159,7 +160,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                                 return null;
                               },
                               onChanged: (value) {
-                                widget.roleSelected = value;
+                                roleSelected = value;
                               },
                             ),
                             16.verticalSpace,
@@ -169,12 +170,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                                   ref
                                       .read(authProvider.notifier)
                                       .register(
-                                        name: widget.nameControler.text.trim(),
-                                        username: widget.usernameController.text
+                                        name: nameControler.text.trim(),
+                                        username: usernameController.text
                                             .trim(),
-                                        password: widget.passwordController.text
+                                        password: passwordController.text
                                             .trim(),
-                                        role: widget.roleSelected?.role ?? '',
+                                        role: roleSelected?.role ?? '',
                                       );
                                 }
                               },
@@ -197,7 +198,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     );
   }
 
-  navigateToHomePage(BuildContext context) {
+  void navigateToHomePage(BuildContext context) {
     context.push(HomePage.path);
   }
 

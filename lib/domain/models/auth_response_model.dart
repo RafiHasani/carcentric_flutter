@@ -11,10 +11,6 @@ class AuthResponseModel {
   factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
     return AuthResponseModel(user: UserModel.fromJson(json['data']));
   }
-
-  Map<String, dynamic> toJson() {
-    return {'user': user?.toJson()};
-  }
 }
 
 class UpdateResponseModel {
@@ -27,9 +23,5 @@ class UpdateResponseModel {
 
   factory UpdateResponseModel.fromJson(Map<String, dynamic> json) {
     return UpdateResponseModel(user: UserModel.fromJson(json['data']));
-  }
-
-  Map<String, dynamic> toJson() {
-    return {'user': user?.toJson()};
   }
 }

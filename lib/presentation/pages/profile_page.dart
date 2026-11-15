@@ -6,10 +6,10 @@ import 'package:carcentric/presentation/pages/edit_profile_page.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/pages/login_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProfilePage extends ConsumerWidget {
   static const String path = '/profile';
@@ -25,6 +25,7 @@ class ProfilePage extends ConsumerWidget {
     });
 
     final theme = ref.read(appThemeDataProvider);
+    final themeState = ref.watch(appThemeDataProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -77,7 +78,7 @@ class ProfilePage extends ConsumerWidget {
                     leading: Text("Theme", style: theme.textTheme.titleSmall),
                     trailing: Switch.adaptive(
                       padding: .zero,
-                      value: ref.watch(appThemeProvider) == .dark,
+                      value: themeState.brightness == .dark,
                       onChanged: (v) {
                         ref.read(appThemeProvider.notifier).toggleTheme();
                       },
@@ -127,7 +128,7 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  logout(BuildContext context) {
+  void logout(BuildContext context) {
     context.go(HomePage.path);
   }
 }

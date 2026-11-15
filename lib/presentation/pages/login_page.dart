@@ -3,7 +3,7 @@ import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/pages/signup_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -75,7 +75,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
     );
   }
 
-  login(BuildContext context) {
+  void login(BuildContext context) {
     context.go(HomePage.path);
   }
 }

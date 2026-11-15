@@ -11,4 +11,6 @@ class Endpoints {
   static const String changePassword = '/user/profile';
 
   static const String uploadProfilePhoto = 'users/uploadprofile';
+
+  static const String getUploadUrl = 'cars/getuploadurl';
 }
