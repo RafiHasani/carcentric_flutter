@@ -70,15 +70,40 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
       );
     }
   }
+
+  Future<void> uploadCarImages() async {
+    state = state.copyWith(apiCallStatus: .uploadingImages);
+    final imageListToUpload = state.getFileUploadUrlResponseModel;
+    // try {
+    //   final response = await carRepo.getUploadUrl(carImageList: carImageList);
+
+    //   response.fold(
+    //     (error) {
+    //       state = state.copyWith(
+    //         errorMessage: error,
+    //         apiCallStatus: .gettingUploadUrlFailed,
+    //       );
+    //     },
+    //     (response) async {
+    //       state = state.copyWith(
+    //         getFileUploadUrlResponseModel: response,
+    //         apiCallStatus: .gettingUploadUrlSuccess,
+    //       );
+    //     },
+    //   );
+    // } catch (e) {
+    //   state = state.copyWith(
+    //     apiCallStatus: .gettingUploadUrlFailed,
+    //     errorMessage: ErrorModel(error: e.toString(), statusCode: 400),
+    //   );
+    // }
+  }
 }
 
 class CarProviderState {
   final CarApiState apiCallStatus;
-
   final ErrorModel? errorMessage;
-
   List<XFile> carImageList = [];
-
   GetFileUploadUrlResponseModel? getFileUploadUrlResponseModel;
 
   CarProviderState({

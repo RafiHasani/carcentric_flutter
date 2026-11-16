@@ -62,6 +62,8 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
     final carProviderState = ref.watch(carProvider);
     final carBrands = ref.watch(homePageProvider);
 
+    final carProviderCaller = ref.read(carProvider.notifier);
+
     return Scaffold(
       appBar: CustomAppBarWidget(
         title: 'Add Car',
@@ -269,6 +271,15 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
                     SizedBox(
                       height: 150.h,
                       child: LoaderWidget(
+                        ifFailedCallback: () async {
+                          final images = ref.read(carProvider).carImageList;
+                          if (images.isNotEmpty) {
+                            await carProviderCaller.gettingUploadUrls(images);
+                          }
+                        },
+                        ifFailed:
+                            carProviderState.apiCallStatus ==
+                            .gettingUploadUrlFailed,
                         isLoading:
                             carProviderState.apiCallStatus == .gettingUploadUrl,
                         child: ListView.builder(

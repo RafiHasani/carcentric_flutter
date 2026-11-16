@@ -11,6 +11,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
 
 final carRepoImplProvider = Provider((ref) {
   return CarRepoImpl(dio: ref.read(dioServiceProvider));
@@ -54,17 +55,17 @@ class CarRepoImpl implements CarRepo {
       final files = carImageList
           .map(
             (item) => {
-              GetFileUploadUrlModel(
-                fileName: item.name,
-                contentType: item.mimeType ?? 'image',
-              ).toJson(),
+              "fileName": item.name,
+              "contentType": lookupMimeType(item.path) ?? 'image',
             },
           )
           .toList();
 
-      final response = await dio.post(Endpoints.getUploadUrl, data: files);
+      final body = {'files': files};
 
-      if (response.statusCode == 200) {
+      final response = await dio.post(Endpoints.getUploadUrl, data: body);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
         final json = response.data;
 
         final fileUploadUrls = GetFileUploadUrlResponseModel.fromJson(json);
