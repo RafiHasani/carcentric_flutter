@@ -52,12 +52,14 @@ class DioService {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
+    Function(int count, int total)? onSendProgress,
   }) {
     return _dio.put(
       path,
       data: data,
       queryParameters: queryParameters,
       options: options,
+      onSendProgress: onSendProgress,
     );
   }
 

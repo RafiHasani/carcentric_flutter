@@ -21,7 +21,8 @@ class CacheInterceptor extends InterceptorsWrapper {
   ) async {
     final local = ref.watch(appLangProvider);
     final token = Appconfig().token;
-    if (token != null) {
+
+    if (token != null && options.extra['skipAuth'] != true) {
       options.headers['Authorization'] = 'Bearer $token';
     }
     options.headers['Accept'] = 'application/json';

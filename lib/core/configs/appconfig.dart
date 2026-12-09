@@ -35,6 +35,12 @@ class Appconfig {
     return contentType ?? 'application/octet-stream';
   }
 
+  String getImageKey(String filename) {
+    final id = user?.id;
+    final key = '$id-$filename';
+    return key;
+  }
+
   List<String> provinceList = [
     "Badakhshan",
     "Badghis",

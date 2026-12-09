@@ -16,4 +16,10 @@ abstract class CarRepo {
   Future<Either<ErrorModel, GetFileUploadUrlResponseModel>> getUploadUrl({
     required List<XFile> carImageList,
   });
+
+  Future<Either<ErrorModel, List<String>>> uploadImages({
+    required List<XFile> carImageList,
+    required List<FileUrlModel> carImageListUrl,
+    required void Function(String id, int sent, int total) onProgress,
+  });
 }

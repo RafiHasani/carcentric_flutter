@@ -3,16 +3,18 @@ import 'package:carcentric/data/car_repo_impl.dart';
 import 'package:carcentric/domain/models/get_file_upload_url_response_model.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 final carProvider = NotifierProvider<CarProviderNotifier, CarProviderState>(
   CarProviderNotifier.new,
+  isAutoDispose: true,
 );
 
 class CarProviderNotifier extends Notifier<CarProviderState> {
   late CarRepo carRepo;
+
   @override
   CarProviderState build() {
     carRepo = ref.read(carRepoImplProvider);
@@ -73,58 +75,96 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
 
   Future<void> uploadCarImages() async {
     state = state.copyWith(apiCallStatus: .uploadingImages);
+    final carImageFiles = state.carImageList;
     final imageListToUpload = state.getFileUploadUrlResponseModel;
-    // try {
-    //   final response = await carRepo.getUploadUrl(carImageList: carImageList);
 
-    //   response.fold(
-    //     (error) {
-    //       state = state.copyWith(
-    //         errorMessage: error,
-    //         apiCallStatus: .gettingUploadUrlFailed,
-    //       );
-    //     },
-    //     (response) async {
-    //       state = state.copyWith(
-    //         getFileUploadUrlResponseModel: response,
-    //         apiCallStatus: .gettingUploadUrlSuccess,
-    //       );
-    //     },
-    //   );
-    // } catch (e) {
-    //   state = state.copyWith(
-    //     apiCallStatus: .gettingUploadUrlFailed,
-    //     errorMessage: ErrorModel(error: e.toString(), statusCode: 400),
-    //   );
-    // }
+    final imageUploaded = state.imagesUploaded ?? [];
+
+    final filesForUpload = carImageFiles
+        .where((item) => !imageUploaded.contains(item.name))
+        .toList();
+
+    final imageList = imageListToUpload?.data ?? [];
+
+    try {
+      final response = await carRepo.uploadImages(
+        carImageList: filesForUpload,
+        carImageListUrl: imageList,
+        onProgress: (String id, int sent, int total) async {
+          Map<String, double> images = state.imageProgress;
+
+          if (total <= 0) return;
+
+          final progress = (sent / total).toDouble();
+
+          images[id] = progress;
+          print(progress);
+
+          state = state.copyWith(
+            imageProgress: images,
+            apiCallStatus: .uploadingImages,
+          );
+        },
+      );
+
+      response.fold(
+        (error) {
+          state = state.copyWith(
+            errorMessage: error,
+            apiCallStatus: .uploadingImagesFailed,
+          );
+        },
+        (response) async {
+          state = state.copyWith(
+            imagesUploaded: response,
+            apiCallStatus: .uploadingImagesSuccess,
+          );
+        },
+      );
+    } catch (e) {
+      state = state.copyWith(
+        apiCallStatus: .uploadingImagesFailed,
+        errorMessage: ErrorModel(error: e.toString(), statusCode: 400),
+      );
+    }
   }
 }
 
-class CarProviderState {
+class CarProviderState extends Equatable {
   final CarApiState apiCallStatus;
   final ErrorModel? errorMessage;
   List<XFile> carImageList = [];
   GetFileUploadUrlResponseModel? getFileUploadUrlResponseModel;
+  List<String>? imagesUploaded;
+  Map<String, double> imageProgress;
 
   CarProviderState({
     required this.apiCallStatus,
     List<XFile>? carImageList,
     ErrorModel? errorMessage,
-    GetFileUploadUrlResponseModel? getFileUploadUrlResponseModel,
+    this.getFileUploadUrlResponseModel,
+    List<String>? imagesUploaded,
+    Map<String, double>? imageProgress,
   }) : carImageList = carImageList ?? [],
-       errorMessage = null;
+       imagesUploaded = null,
+       errorMessage = null,
+       imageProgress = imageProgress ?? {};
 
   CarProviderState.initial()
     : apiCallStatus = .initial,
       carImageList = [],
       getFileUploadUrlResponseModel = null,
-      errorMessage = null;
+      imagesUploaded = null,
+      errorMessage = null,
+      imageProgress = {};
 
   CarProviderState copyWith({
     CarApiState? apiCallStatus,
     List<XFile>? carImageList,
     ErrorModel? errorMessage,
     GetFileUploadUrlResponseModel? getFileUploadUrlResponseModel,
+    List<String>? imagesUploaded,
+    Map<String, double>? imageProgress,
   }) {
     return CarProviderState(
       apiCallStatus: apiCallStatus ?? this.apiCallStatus,
@@ -132,8 +172,19 @@ class CarProviderState {
       errorMessage: errorMessage ?? this.errorMessage,
       getFileUploadUrlResponseModel:
           getFileUploadUrlResponseModel ?? this.getFileUploadUrlResponseModel,
+      imagesUploaded: imagesUploaded ?? this.imagesUploaded,
+      imageProgress: imageProgress ?? this.imageProgress,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    apiCallStatus,
+    getFileUploadUrlResponseModel,
+    carImageList,
+    imageProgress,
+    imagesUploaded,
+  ];
 }
 
 enum CarApiState {
