@@ -1,3 +1,4 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class Constants {
@@ -13,9 +14,7 @@ class Constants {
   static const passwordLengthLimit = 25;
   static const usernameLengthLimit = 10;
 
-  // final getGoogleMapAPIKey = "AIzaSyAL2JUloSw-XtUviH6T7V7ztfmX0d3g3T4";
-
-  final getGoogleMapAPIKey = 'AIzaSyAGbZ3gysKOcCERcAAlufBjwZGqGNUR9cQ';
+  static final getGoogleMapAPIKey = dotenv.get('GOOGLEMAPAPIKEY');
 
   Set<LatLng> getAfghanistanBorderCoordinates() {
     return {

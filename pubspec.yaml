@@ -11,10 +11,12 @@ dependencies:
   connectivity_plus: ^7.1.1
   crypto: ^3.0.7
   dio: ^5.9.2
+  dotenv: ^4.2.0
   dotted_border: ^3.1.0
   equatable: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_dotenv: ^6.0.2
   flutter_image_compress: ^2.4.0
   flutter_riverpod: ^3.0.3
   flutter_screenutil: ^5.9.3
@@ -47,3 +49,4 @@ flutter:
   assets:
     - assets/images/
     - assets/logo/
+    - .env

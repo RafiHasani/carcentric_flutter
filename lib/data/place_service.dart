@@ -27,7 +27,7 @@ class PlaceService {
           'input': query,
           'language': language,
           'components': 'country:AF',
-          'key': Constants().getGoogleMapAPIKey,
+          'key': Constants.getGoogleMapAPIKey,
         },
       );
 
@@ -54,7 +54,7 @@ class PlaceService {
           'language': 'fa',
           'region': 'af',
           'place_id': placeId,
-          'key': Constants().getGoogleMapAPIKey,
+          'key': Constants.getGoogleMapAPIKey,
         },
       );
 
@@ -83,7 +83,7 @@ class PlaceService {
         'https://maps.googleapis.com/maps/api/geocode/json',
         queryParameters: {
           'latlng': '${location.latitude},${location.longitude}',
-          'key': Constants().getGoogleMapAPIKey,
+          'key': Constants.getGoogleMapAPIKey,
           'language': language,
         },
       );
