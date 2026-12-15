@@ -81,3 +81,29 @@ and summarize the current project state.
 When I say "finish task":
 Update the relevant Memory Bank files before
 considering the task complete.
+
+## Context Management Rules
+
+Because this project uses a local model with a limited
+context window, minimize unnecessary context.
+
+1. Never read the entire project recursively.
+2. Never load all source files into context.
+3. Read Memory Bank files first.
+4. Identify only source files relevant to the current task.
+5. Inspect large files in smaller sections.
+6. Never duplicate large source-code blocks in responses.
+7. Do not repeat previously established information.
+8. Keep tool outputs and explanations concise.
+9. Analyze one feature or module at a time.
+10. Do not scan unrelated dependencies, generated files,
+    build directories, or package caches.
+
+For project initialization:
+
+- Inspect the folder structure first.
+- Analyze one major module at a time.
+- Document verified architecture.
+- Avoid copying source code into Memory Bank.
+- Save findings incrementally.
+- Do not attempt to understand every file in one request.

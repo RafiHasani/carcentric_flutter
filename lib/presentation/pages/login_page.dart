@@ -1,5 +1,6 @@
 import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/extensions/context_extension.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/pages/signup_page.dart';
 import 'package:carcentric/presentation/providers/auth_provider.dart';
@@ -41,6 +42,16 @@ class _LoginPageState extends ConsumerState<LoginPage>
         child: Column(
           mainAxisAlignment: .end,
           children: [
+            Container(
+              padding: .only(right: 8.w),
+              alignment: .topEnd,
+              child: IconButton.outlined(
+                onPressed: () {
+                  context.pop();
+                },
+                icon: Icon(Icons.home_outlined),
+              ),
+            ),
             Padding(
               padding: .all(16.r),
               child: Column(
@@ -169,6 +180,13 @@ class LoginSheetWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(authProvider, ((_, next) {
+      if (next.authState == .loginFailed) {
+        context.showMySnackBar(
+          content: next.errorMessage?.error ?? 'Something went wrong',
+        );
+      }
+    }));
     final theme = ref.read(appThemeDataProvider);
     return Column(
       mainAxisAlignment: .end,
