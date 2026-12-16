@@ -19,9 +19,6 @@ class ImageCardViewWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(carProvider);
-    final provider = ref.read(carProvider.notifier);
-
     final theme = ref.read(appThemeDataProvider);
 
     return SizedBox(
@@ -54,48 +51,52 @@ class ImageCardViewWidget extends ConsumerWidget {
             ),
           ),
 
-          ValueListenableBuilder<double>(
-            valueListenable: provider.progressIndicatorMap,
-            builder: (context, value, child) {
-              print('BUILDER EXECUTED: $value');
-
-              final progress = value;
-              print(progress);
-              return Align(
-                alignment: .bottomCenter,
-                child: Padding(
-                  padding: .only(bottom: 20.h),
-                  child: Row(
-                    spacing: 4.w,
-                    mainAxisAlignment: .spaceBetween,
-                    mainAxisSize: .min,
-                    children: [
-                      Flexible(
-                        child: Container(
-                          width: 70.w,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.white, width: 1),
-                            borderRadius: BorderRadius.circular(8.r),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8.r),
-                            child: LinearProgressIndicator(
-                              minHeight: 8.h,
-                              backgroundColor: Colors.transparent,
-                              color: Colors.blue,
-                              value: value ?? 0.0,
+          ref
+              .watch(carStreamProvider)
+              .when(
+                data: (progress) {
+                  print(progress);
+                  return Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 20.h),
+                      child: Row(
+                        spacing: 4.w,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 70.w,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.white, width: 1),
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8.r),
+                              child: LinearProgressIndicator(
+                                minHeight: 8.h,
+                                backgroundColor: Colors.transparent,
+                                color: Colors.blue,
+                                value: (progress[imageKey]),
+                              ),
                             ),
                           ),
-                        ),
+                          Text(
+                            '${(progress[imageKey])}%',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
                       ),
-                      // ignore: unnecessary_brace_in_string_interps
-                      Text('${value}%', style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+                    ),
+                  );
+                },
+                error: (Object error, StackTrace stackTrace) {
+                  return IconButton.outlined(
+                    onPressed: () {},
+                    icon: Icon(Icons.refresh),
+                  );
+                },
+                loading: () => Center(child: const CircularProgressIndicator()),
+              ),
         ],
       ),
     );
