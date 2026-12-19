@@ -1,15 +1,11 @@
-import 'package:carcentric/core/app_providers/network_stats_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
-import 'package:carcentric/core/network/dio_interceptor.dart';
+import 'package:carcentric/core/network_service/dio_interceptor.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DioService {
-  final Ref ref;
   late final Dio _dio;
 
-  DioService(this.ref) {
-    final networkNotifier = ref.read(networkStatusProvider.notifier);
+  DioService({required CacheInterceptor cacheInterceptor}) {
     _dio = Dio(
       BaseOptions(
         baseUrl: Appconfig().baseUrl,
@@ -20,9 +16,7 @@ class DioService {
       ),
     );
 
-    _dio.interceptors.add(
-      CacheInterceptor(ref: ref, networkNotifier: networkNotifier),
-    );
+    _dio.interceptors.add(cacheInterceptor);
   }
 
   Future<Response> get(

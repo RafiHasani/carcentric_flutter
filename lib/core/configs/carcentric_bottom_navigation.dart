@@ -1,15 +1,14 @@
 import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-class CarCentricBottomNavigation extends ConsumerWidget {
+class CarCentricBottomNavigation extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   const CarCentricBottomNavigation({super.key, required this.navigationShell});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Scaffold(
       primary: true,
       extendBody: true,
@@ -41,7 +40,6 @@ class CarCentricBottomNavigation extends ConsumerWidget {
                       },
                       icon: Icons.search_outlined,
                     ),
-
                     BottomNavButtons(
                       isFocused: navigationShell.currentIndex == 2,
                       onPressed: () {

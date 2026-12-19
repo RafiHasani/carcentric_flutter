@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
-import 'package:carcentric/presentation/providers/car_provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
+import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ImageCardViewWidget extends ConsumerWidget {
+class ImageCardViewWidget extends StatelessWidget {
   const ImageCardViewWidget({
     super.key,
     required this.image,
@@ -18,11 +18,13 @@ class ImageCardViewWidget extends ConsumerWidget {
   final String imageKey;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.read(appThemeDataProvider);
+  Widget build(BuildContext context) {
+    final theme = context.watch<AppThemeCubit>().state.themeData;
 
-    final uploadState = ref.watch(carProvider).imageProgress;
-    print('UI builds');
+    // Only this widget rebuilds when this specific file's progress changes.
+    final progress = context.select<CarCubit, double>(
+      (cubit) => cubit.state.imageProgress[imageKey] ?? 0.0,
+    );
 
     return SizedBox(
       height: 140.h,
@@ -53,7 +55,6 @@ class ImageCardViewWidget extends ConsumerWidget {
               ),
             ),
           ),
-
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
@@ -62,26 +63,7 @@ class ImageCardViewWidget extends ConsumerWidget {
                 spacing: 4.w,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 70.w,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white, width: 1),
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8.r),
-                      child: LinearProgressIndicator(
-                        minHeight: 8.h,
-                        backgroundColor: Colors.transparent,
-                        color: Colors.blue,
-                        value: uploadState[imageKey],
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${(uploadState[imageKey])}%',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text('${progress}%', style: theme.textTheme.bodySmall),
                 ],
               ),
             ),

@@ -1,18 +1,10 @@
 import 'package:carcentric/core/constants/contants.dart';
-import 'package:carcentric/core/network/dio_provider.dart';
-import 'package:carcentric/core/network/dio_service.dart';
+import 'package:carcentric/core/network_service/dio_service.dart';
 import 'package:dio/dio.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-final placeServiceProvider = Provider<PlaceService>((ref) {
-  final dio = ref.read(dioServiceProvider);
-  return PlaceService(dio: dio);
-});
-
 class PlaceService {
-  DioService dio;
+  final DioService dio;
 
   PlaceService({required this.dio});
 
@@ -31,7 +23,7 @@ class PlaceService {
         },
       );
 
-      var json = response.data;
+      final json = response.data;
       if (json['status'] == 'OK') {
         return (json['predictions'] as List)
             .map(

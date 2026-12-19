@@ -1,12 +1,14 @@
-import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
+class CustomAppBarWidget extends StatelessWidget
+    implements PreferredSizeWidget {
   final String title;
   final List<Widget> action;
   final Function() backButton;
+
   const CustomAppBarWidget({
     super.key,
     required this.title,
@@ -15,8 +17,9 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.read(appThemeDataProvider);
+  Widget build(BuildContext context) {
+    final theme = context.watch<AppThemeCubit>().state.themeData;
+
     return AppBar(
       automaticallyImplyLeading: false,
       leading: IconButton(

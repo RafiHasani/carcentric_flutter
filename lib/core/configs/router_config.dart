@@ -1,5 +1,7 @@
 import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
 import 'package:carcentric/core/models/car_model.dart';
+import 'package:carcentric/domain/repositories/home_repo.dart';
+import 'package:carcentric/presentation/blocs/cubits/home_page_cubit.dart';
 import 'package:carcentric/presentation/pages/add_car_page.dart';
 import 'package:carcentric/presentation/pages/car_details_page.dart';
 import 'package:carcentric/presentation/pages/edit_profile_page.dart';
@@ -9,8 +11,10 @@ import 'package:carcentric/presentation/pages/map_page.dart';
 import 'package:carcentric/presentation/pages/profile_page.dart';
 import 'package:carcentric/presentation/pages/search_page.dart';
 import 'package:carcentric/presentation/pages/splash_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _sectionNavigatorKey = GlobalKey<NavigatorState>();
@@ -34,7 +38,13 @@ final routerConfig = GoRouter(
             GoRoute(
               path: HomePage.path,
               builder: (BuildContext context, GoRouterState state) =>
-                  const HomePage(),
+                  BlocProvider(
+                    create: (context) => HomePageCubit(
+                      repo: context.read<HomeRepo>(),
+                      prefs: context.read<SharedPreferences>(),
+                    ),
+                    child: const HomePage(),
+                  ),
               routes: [
                 GoRoute(
                   parentNavigatorKey: _rootNavigatorKey,

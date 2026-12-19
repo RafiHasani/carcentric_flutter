@@ -1,15 +1,16 @@
-import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/data/place_service.dart';
+import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
 import 'package:carcentric/presentation/widgets/circular_progress_widget.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
-class GoogleMapContainer extends ConsumerStatefulWidget {
+class GoogleMapContainer extends StatefulWidget {
   const GoogleMapContainer(
     this.latLng, {
     super.key,
@@ -22,17 +23,15 @@ class GoogleMapContainer extends ConsumerStatefulWidget {
   final bool? showMyLocation;
 
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() =>
-      _GoogleMapContainerState();
+  State<GoogleMapContainer> createState() => _GoogleMapContainerState();
 }
 
-class _GoogleMapContainerState extends ConsumerState<GoogleMapContainer> {
+class _GoogleMapContainerState extends State<GoogleMapContainer> {
   late GoogleMapController mapController;
   TextEditingController? _searchController;
 
   String? hint;
   bool initialLoad = true;
-
   bool isloadingMyLoacation = false;
 
   late LatLng _center;
@@ -114,13 +113,13 @@ class _GoogleMapContainerState extends ConsumerState<GoogleMapContainer> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ref.read(appThemeDataProvider);
-    final placeService = ref.read(placeServiceProvider);
+    final theme = context.watch<AppThemeCubit>().state.themeData;
+    final placeService = context.read<PlaceService>();
+
     return Scaffold(
       body: Stack(
         alignment: Alignment.topCenter,
         children: [
-          //
           GoogleMap(
             myLocationEnabled: true,
             myLocationButtonEnabled: false,
@@ -150,7 +149,6 @@ class _GoogleMapContainerState extends ConsumerState<GoogleMapContainer> {
               }
             },
           ),
-          //
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: SafeArea(
@@ -167,18 +165,15 @@ class _GoogleMapContainerState extends ConsumerState<GoogleMapContainer> {
                         Icons.search_outlined,
                         color: theme.primaryColor,
                       ),
-
                       hintText: "Search for Car",
                     ),
                   );
                 },
-
                 hideOnEmpty: true,
                 suggestionsCallback: (String query) async {
                   if (query.isEmpty) {
                     return [];
                   }
-
                   return await placeService.getSuggestions(query, 'en') ?? [];
                 },
                 itemBuilder:
@@ -193,7 +188,6 @@ class _GoogleMapContainerState extends ConsumerState<GoogleMapContainer> {
 
                           Map<String, dynamic>? result = await placeService
                               .fetchPlaceDetail(suggestion.placeId);
-                          // fetchPositionDataByPlaceId
 
                           if (result != null) {
                             _markers.removeWhere(
@@ -213,7 +207,6 @@ class _GoogleMapContainerState extends ConsumerState<GoogleMapContainer> {
                                 ),
                               ),
                             );
-                            //
 
                             Map<String, dynamic>? itemData = await placeService
                                 .fetchLatLngData(

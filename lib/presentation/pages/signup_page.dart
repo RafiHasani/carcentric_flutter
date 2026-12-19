@@ -1,18 +1,19 @@
-import 'package:carcentric/core/app_providers/app_theme_data_provider.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/constants/enums.dart';
+import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
+import 'package:carcentric/presentation/blocs/cubits/auth_cubit.dart';
+import 'package:carcentric/presentation/blocs/states/auth_state.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
-import 'package:carcentric/presentation/providers/auth_provider.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/extensions/context_extension.dart' show ContextExtension;
 
-class SignupPage extends ConsumerStatefulWidget {
+class SignupPage extends StatefulWidget {
   static const String path = '/SignupPage';
 
   final TabController tabController;
@@ -20,156 +21,162 @@ class SignupPage extends ConsumerStatefulWidget {
   const SignupPage({super.key, required this.tabController});
 
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() => _SignupPageState();
+  State<SignupPage> createState() => _SignupPageState();
 }
 
-class _SignupPageState extends ConsumerState<SignupPage> {
-  final TextEditingController nameControler = .new();
-  final TextEditingController usernameController = .new();
-  final TextEditingController passwordController = .new();
+class _SignupPageState extends State<SignupPage> {
+  final TextEditingController nameControler = TextEditingController();
+  final TextEditingController usernameController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
   Role? roleSelected;
+
+  final GlobalKey<FormState> signupFormKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey<FormState> signupFormKey = GlobalKey<FormState>();
-    final theme = ref.read(appThemeDataProvider);
+    final theme = context.watch<AppThemeCubit>().state.themeData;
 
-    final authProviderWatch = ref.watch(authProvider);
-
-    ref.listen(authProvider, (pre, next) {
-      if (next.authState == .registerSuccess) {
-        navigateToHomePage(context);
-      }
-
-      if (next.authState == .registerFailed) {
-        showSnack(context, next.errorMessage?.error ?? 'Something went wrong');
-      }
-    });
-
-    return Scaffold(
-      body: Align(
-        alignment: .bottomEnd,
-        child: Card(
-          color: AppColors.containerBackroundColor,
-          child: Column(
-            mainAxisAlignment: .end,
-            mainAxisSize: .min,
-            children: [
-              Align(
-                alignment: .topStart,
-                child: TextButton.icon(
-                  icon: Icon(Icons.arrow_back_ios_rounded),
-                  style: ElevatedButton.styleFrom(
-                    foregroundColor: AppColors.whiteColor,
+    return BlocConsumer<AuthCubit, AuthProviderState>(
+      listener: (context, authState) {
+        if (authState.authState == AuthState.registerSuccess) {
+          navigateToHomePage(context);
+        }
+        if (authState.authState == AuthState.registerFailed) {
+          showSnack(
+            context,
+            authState.errorMessage?.error ?? 'Something went wrong',
+          );
+        }
+      },
+      builder: (context, authState) {
+        return Scaffold(
+          body: Align(
+            alignment: .bottomEnd,
+            child: Card(
+              color: AppColors.containerBackroundColor,
+              child: Column(
+                mainAxisAlignment: .end,
+                mainAxisSize: .min,
+                children: [
+                  Align(
+                    alignment: .topStart,
+                    child: TextButton.icon(
+                      icon: Icon(Icons.arrow_back_ios_rounded),
+                      style: ElevatedButton.styleFrom(
+                        foregroundColor: AppColors.whiteColor,
+                      ),
+                      onPressed: () {
+                        widget.tabController.animateTo(0);
+                      },
+                      label: Text('Back'),
+                    ),
                   ),
-                  onPressed: () {
-                    widget.tabController.animateTo(0);
-                  },
-                  label: Text('Back'),
-                ),
-              ),
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16.h),
-                  child: Text('Register', style: theme.textTheme.displaySmall),
-                ),
-              ),
-
-              Expanded(
-                child: LoaderWidget(
-                  isLoading: authProviderWatch.authState == .registering,
-                  child: Form(
-                    key: signupFormKey,
-                    child: SingleChildScrollView(
-                      child: Padding(
-                        padding: .all(8.r),
-                        child: Column(
-                          mainAxisAlignment: .end,
-                          mainAxisSize: .min,
-                          spacing: 8.h,
-                          children: [
-                            TextFormField(
-                              controller: nameControler,
-                              decoration: const InputDecoration(
-                                hintText: 'Name',
-                              ),
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Please enter your name';
-                                }
-                                return null;
-                              },
-                            ),
-                            TextFormField(
-                              inputFormatters: [
-                                TextInputFormatter.withFunction(
-                                  (oldValue, newValue) => newValue.copyWith(
-                                    text: newValue.text.toLowerCase(),
+                  Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.h),
+                      child: Text(
+                        'Register',
+                        style: theme.textTheme.displaySmall,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: LoaderWidget(
+                      isLoading: authState.authState == AuthState.registering,
+                      child: Form(
+                        key: signupFormKey,
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: .all(8.r),
+                            child: Column(
+                              mainAxisAlignment: .end,
+                              mainAxisSize: .min,
+                              spacing: 8.h,
+                              children: [
+                                TextFormField(
+                                  controller: nameControler,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Name',
                                   ),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return 'Please enter your name';
+                                    }
+                                    return null;
+                                  },
                                 ),
-                              ],
-                              controller: usernameController,
-                              decoration: const InputDecoration(
-                                hintText: 'Username',
-                              ),
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Please enter a username';
-                                }
-                                return null;
-                              },
-                            ),
-                            TextFormField(
-                              controller: passwordController,
-                              decoration: const InputDecoration(
-                                hintText: 'Password',
-                              ),
-                              obscureText: true,
-                              validator: (value) {
-                                if (value == null || value.length < 6) {
-                                  return 'Password must be at least 6 characters';
-                                }
-                                return null;
-                              },
-                            ),
-                            DropdownButtonFormField<Role>(
-                              initialValue: roleSelected,
-                              hint: Text(
-                                'Role',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                              dropdownColor: AppColors.containerBackroundColor,
-                              items: Role.values
-                                  .map(
-                                    (item) => DropdownMenuItem<Role>(
-                                      value: item,
-                                      child: Text(
-                                        item.role,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: AppColors.whiteColor,
-                                            ),
+                                TextFormField(
+                                  inputFormatters: [
+                                    TextInputFormatter.withFunction(
+                                      (oldValue, newValue) => newValue.copyWith(
+                                        text: newValue.text.toLowerCase(),
                                       ),
                                     ),
-                                  )
-                                  .toList(),
-                              validator: (value) {
-                                if (value == null) {
-                                  return 'Please select a role';
-                                }
-                                return null;
-                              },
-                              onChanged: (value) {
-                                roleSelected = value;
-                              },
-                            ),
-                            16.verticalSpace,
-                            ElevatedButton(
-                              onPressed: () {
-                                if (signupFormKey.currentState!.validate()) {
-                                  ref
-                                      .read(authProvider.notifier)
-                                      .register(
+                                  ],
+                                  controller: usernameController,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Username',
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return 'Please enter a username';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                TextFormField(
+                                  controller: passwordController,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Password',
+                                  ),
+                                  obscureText: true,
+                                  validator: (value) {
+                                    if (value == null || value.length < 6) {
+                                      return 'Password must be at least 6 characters';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                DropdownButtonFormField<Role>(
+                                  initialValue: roleSelected,
+                                  hint: Text(
+                                    'Role',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                  dropdownColor:
+                                      AppColors.containerBackroundColor,
+                                  items: Role.values
+                                      .map(
+                                        (item) => DropdownMenuItem<Role>(
+                                          value: item,
+                                          child: Text(
+                                            item.role,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: AppColors.whiteColor,
+                                                ),
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                  validator: (value) {
+                                    if (value == null) {
+                                      return 'Please select a role';
+                                    }
+                                    return null;
+                                  },
+                                  onChanged: (value) {
+                                    setState(() {
+                                      roleSelected = value;
+                                    });
+                                  },
+                                ),
+                                16.verticalSpace,
+                                ElevatedButton(
+                                  onPressed: () {
+                                    if (signupFormKey.currentState!
+                                        .validate()) {
+                                      context.read<AuthCubit>().register(
                                         name: nameControler.text.trim(),
                                         username: usernameController.text
                                             .trim(),
@@ -177,24 +184,26 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                                             .trim(),
                                         role: roleSelected?.role ?? '',
                                       );
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                minimumSize: Size(double.infinity, 42.h),
-                              ),
-                              child: const Text('Signup'),
+                                    }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    minimumSize: Size(double.infinity, 42.h),
+                                  ),
+                                  child: const Text('Signup'),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

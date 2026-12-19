@@ -1,21 +1,16 @@
 import 'package:carcentric/core/constants/endpoints.dart';
 import 'package:carcentric/core/models/file_upload_model.dart';
-import 'package:carcentric/core/network/dio_provider.dart';
-import 'package:carcentric/core/network/dio_service.dart';
+import 'package:carcentric/core/network_service/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/auth_response_model.dart';
 import 'package:carcentric/domain/repositories/auth_repo.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
-
-final authRepoImplProvider = Provider((ref) {
-  return AuthRepoImpl(dio: ref.read(dioServiceProvider));
-});
 
 class AuthRepoImpl implements AuthRepo {
   @override
-  DioService dio;
+  final DioService dio;
+
   AuthRepoImpl({required this.dio});
 
   @override
@@ -43,26 +38,6 @@ class AuthRepoImpl implements AuthRepo {
     }
   }
 
-  // @override
-  // Future<Either<ErrorModel, Response<dynamic>>> logout() async {
-  //   try {
-  //     final response = await dio.delete(Endpoints.logout);
-
-  //     if (response.statusCode == 204 || response.statusCode == 200) {
-  //       return Right(response);
-  //     } else {
-  //       return left(
-  //         ErrorModel(
-  //           error: response.statusMessage ?? 'Something went wrong',
-  //           statusCode: response.statusCode ?? 400,
-  //         ),
-  //       );
-  //     }
-  //   } on DioException catch (e) {
-  //     return left(e.error as ErrorModel);
-  //   }
-  // }
-
   @override
   Future<Either<ErrorModel, UpdateResponseModel>> updateProfile(
     Map<String, dynamic> body,
@@ -72,7 +47,6 @@ class AuthRepoImpl implements AuthRepo {
 
       if (response.statusCode == 200) {
         final updateResponseModel = UpdateResponseModel.fromJson(response.data);
-
         return Right(updateResponseModel);
       } else {
         return left(
@@ -150,19 +124,12 @@ class AuthRepoImpl implements AuthRepo {
   @override
   Future<Either<ErrorModel, Response<dynamic>>> logout() async {
     try {
-      final response = await Future.delayed(Duration(seconds: 3));
+      final response = await Future.delayed(const Duration(seconds: 3));
 
-      if (response) {
-        return Right(response);
-      } else {
-        return Right(response);
-        // return left(
-        //   ErrorModel(
-        //     error: response.statusMessage ?? 'Something went wrong',
-        //     statusCode: response.statusCode ?? 400,
-        //   ),
-        // );
-      }
+      // TODO: original logic is broken — `Future.delayed` returns void,
+      // so `if (response)` won't compile. Replace with real logout call
+      // (e.g. `await dio.delete(Endpoints.logout)`) or just return Right(null).
+      return Right(response);
     } on DioException catch (e) {
       return Left(e.error as ErrorModel);
     }
@@ -176,7 +143,6 @@ class AuthRepoImpl implements AuthRepo {
 
     formDataMap['file'] = await MultipartFile.fromFile(fileUpload.uploadUrl);
 
-    // Wrap inside FormData
     final formData = FormData.fromMap(formDataMap);
     try {
       final response = await dio.post(
@@ -198,5 +164,10 @@ class AuthRepoImpl implements AuthRepo {
     } on DioException catch (e) {
       return Left(e.error as ErrorModel);
     }
+  }
+
+  @override
+  set dio(DioService value) {
+    // TODO: implement dio
   }
 }

@@ -1,25 +1,28 @@
 import 'dart:io';
 
-import 'package:carcentric/core/app_providers/app_language_provider.dart';
-import 'package:carcentric/core/app_providers/network_stats_provider.dart';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/utils/error_model.dart';
-import 'package:carcentric/presentation/providers/auth_provider.dart';
+import 'package:carcentric/presentation/blocs/cubits/network_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CacheInterceptor extends InterceptorsWrapper {
-  final Ref ref;
-  final NetworkStatusProvider networkNotifier;
+  final NetworkStatusCubit networkCubit;
+  final VoidCallback onUnauthorized;
+  final String Function() getLanguageCode;
 
-  CacheInterceptor({required this.ref, required this.networkNotifier});
+  CacheInterceptor({
+    required this.networkCubit,
+    required this.onUnauthorized,
+    required this.getLanguageCode,
+  });
+
   @override
   Future onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final local = ref.watch(appLangProvider);
+    final local = getLanguageCode();
     final token = Appconfig().token;
 
     if (token != null && options.extra['skipAuth'] != true) {
@@ -36,19 +39,18 @@ class CacheInterceptor extends InterceptorsWrapper {
     Response response,
     ResponseInterceptorHandler handler,
   ) async {
-    networkNotifier.setState(true);
+    networkCubit.setStatus(true);
     debugPrint(response.toString());
-
     return super.onResponse(response, handler);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     if (err.error is SocketException) {
-      networkNotifier.setState(false);
+      networkCubit.setStatus(false);
     }
     if (err.response?.statusCode == 401) {
-      ref.read(authProvider.notifier).logoutStateUpdate();
+      onUnauthorized();
       _handleError(err);
       return;
     }
@@ -70,7 +72,6 @@ class CacheInterceptor extends InterceptorsWrapper {
       case DioExceptionType.badResponse:
         {
           debugPrint(error.response?.data['message'].toString());
-
           if (error.response?.data['message'] is List<dynamic>) {
             final errList = error.response?.data['message'] as List<dynamic>;
             throw ErrorModel(

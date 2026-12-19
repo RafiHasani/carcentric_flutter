@@ -1,22 +1,18 @@
 import 'package:carcentric/core/constants/endpoints.dart';
-import 'package:carcentric/core/network/dio_provider.dart';
-import 'package:carcentric/core/network/dio_service.dart';
+import 'package:carcentric/core/network_service/dio_service.dart';
+
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/car_brands_response_model.dart';
 import 'package:carcentric/domain/models/home_response_model.dart';
 import 'package:carcentric/domain/models/pagination_model.dart';
 import 'package:carcentric/domain/repositories/home_repo.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
-
-final homeRepoImplProvider = Provider((ref) {
-  return HomeRepoImpl(dio: ref.read(dioServiceProvider));
-});
 
 class HomeRepoImpl implements HomeRepo {
   @override
-  DioService dio;
+  final DioService dio;
+
   HomeRepoImpl({required this.dio});
 
   @override
@@ -33,9 +29,7 @@ class HomeRepoImpl implements HomeRepo {
       final response = await dio.get(Endpoints.getCarBrands);
       if (response.statusCode == 200) {
         final json = response.data;
-
         final brands = CarBrandsResponseModel.fromJson(json);
-
         return Right(brands);
       } else {
         return Left(
@@ -63,9 +57,7 @@ class HomeRepoImpl implements HomeRepo {
 
       if (response.statusCode == 200) {
         final json = response.data;
-
         final brands = HomeResponseModel.fromJson(json);
-
         return Right(brands);
       } else {
         return Left(
@@ -78,5 +70,10 @@ class HomeRepoImpl implements HomeRepo {
     } on DioException catch (e) {
       return Left(e.error as ErrorModel);
     }
+  }
+
+  @override
+  set dio(DioService value) {
+    // TODO: implement dio
   }
 }

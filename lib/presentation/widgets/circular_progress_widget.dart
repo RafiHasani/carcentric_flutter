@@ -2,22 +2,20 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
-class CircularProgressWidget extends ConsumerStatefulWidget {
+class CircularProgressWidget extends StatefulWidget {
   const CircularProgressWidget({super.key, this.progres, this.size = 16});
 
   final DownloadProgress? progres;
   final double size;
 
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() =>
-      _CircularProgressWidgetState();
+  State<CircularProgressWidget> createState() => _CircularProgressWidgetState();
 }
 
-class _CircularProgressWidgetState extends ConsumerState<CircularProgressWidget>
+class _CircularProgressWidgetState extends State<CircularProgressWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Color?> _colorAnimation;

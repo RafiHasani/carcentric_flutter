@@ -1,26 +1,20 @@
 import 'package:carcentric/core/constants/endpoints.dart';
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/core/models/file_upload_model.dart';
-import 'package:carcentric/core/network/dio_provider.dart';
-import 'package:carcentric/core/network/dio_service.dart';
+import 'package:carcentric/core/network_service/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/car_brands_response_model.dart';
 import 'package:carcentric/domain/models/get_file_upload_url_response_model.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mime/mime.dart';
 
-final carRepoImplProvider = Provider((ref) {
-  return CarRepoImpl(dio: ref.read(dioServiceProvider));
-});
-
 class CarRepoImpl implements CarRepo {
   @override
-  DioService dio;
+  final DioService dio;
+
   CarRepoImpl({required this.dio});
 
   @override
@@ -31,9 +25,7 @@ class CarRepoImpl implements CarRepo {
       final response = await dio.get(Endpoints.getCarBrands);
       if (response.statusCode == 200) {
         final json = response.data;
-
         final brands = CarBrandsResponseModel.fromJson(json);
-
         return Right(brands);
       } else {
         return Left(
@@ -69,9 +61,7 @@ class CarRepoImpl implements CarRepo {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final json = response.data;
-
         final fileUploadUrls = GetFileUploadUrlResponseModel.fromJson(json);
-
         return Right(fileUploadUrls);
       } else {
         return Left(
@@ -112,7 +102,6 @@ class CarRepoImpl implements CarRepo {
             headers: {Headers.contentLengthHeader: bytes.length},
             extra: {'skipAuth': true},
           ),
-
           onSendProgress: (count, total) {
             onProgress(key, count, total);
           },
@@ -121,7 +110,6 @@ class CarRepoImpl implements CarRepo {
       }).toList();
 
       final uploadedKeys = await Future.wait<String>(futures);
-
       return Right(uploadedKeys);
     } on DioException catch (e) {
       debugPrint(e.error.toString());
@@ -135,5 +123,10 @@ class CarRepoImpl implements CarRepo {
       debugPrint(e.toString());
       return Left(ErrorModel(error: e.toString(), statusCode: 0));
     }
+  }
+
+  @override
+  set dio(DioService value) {
+    // TODO: implement dio
   }
 }

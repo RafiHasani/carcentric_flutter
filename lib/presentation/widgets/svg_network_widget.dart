@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
-class SvgNetworkWidget extends ConsumerWidget {
+class SvgNetworkWidget extends StatelessWidget {
   const SvgNetworkWidget({
     super.key,
     this.image,
@@ -20,7 +19,6 @@ class SvgNetworkWidget extends ConsumerWidget {
   final double? height;
   final double? width;
   final Widget? placeholder;
-
   final Color? imageColor;
 
   bool get _isValidUrl {
@@ -29,7 +27,7 @@ class SvgNetworkWidget extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     if (!_isValidUrl) {
       return _errorWidget();
     }

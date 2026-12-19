@@ -1,21 +1,21 @@
 import 'package:carcentric/presentation/widgets/google_map_container.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
-class MapPage extends ConsumerStatefulWidget {
+class MapPage extends StatefulWidget {
   static const String path = '/mappage';
 
   const MapPage({super.key});
 
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() => _MapPageState();
+  State<MapPage> createState() => _MapPageState();
 }
 
-class _MapPageState extends ConsumerState<MapPage> {
+class _MapPageState extends State<MapPage> {
   bool showMylocation = false;
   LatLng? latLng;
   LatLng? selectedLocation;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,9 +23,13 @@ class _MapPageState extends ConsumerState<MapPage> {
         showMyLocation: showMylocation,
         latLng,
         setData: (Map<String, dynamic>? locationData) {
-          //
           if (locationData != null) {
-            selectedLocation = LatLng(locationData['lat'], locationData['lng']);
+            setState(() {
+              selectedLocation = LatLng(
+                locationData['lat'],
+                locationData['lng'],
+              );
+            });
           }
         },
       ),
