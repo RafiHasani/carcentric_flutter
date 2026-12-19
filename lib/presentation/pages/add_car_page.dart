@@ -5,12 +5,13 @@ import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/presentation/providers/car_provider.dart';
 import 'package:carcentric/presentation/providers/home_provider.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
+import 'package:carcentric/presentation/widgets/image_upload_card_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
-import 'package:carcentric/presentation/widgets/single_image_uploade_widget.dart';
 import 'package:carcentric/presentation/widgets/svg_network_widget.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddCarPage extends ConsumerStatefulWidget {
@@ -299,19 +300,13 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
                                   final image = carProviderState.carImageList
                                       .elementAt(index);
 
-                                  final key = Appconfig().getImageKey();
+                                  final key = image.fileKey;
 
-                                  return SingleImageUploadWidget(
+                                  return ImageCardViewWidget(
                                     key: ValueKey(key),
-                                    image: image.file!,
+                                    image: image.file ?? XFile(''),
                                     imageKey: key,
                                   );
-
-                                  // return ImageCardViewWidget(
-                                  //   key: ValueKey(key),
-                                  //   image: image,
-                                  //   imageKey: key,
-                                  // );
                                 },
                               ),
                             ),
@@ -376,6 +371,6 @@ class AddCarPageState extends ConsumerState<AddCarPage> {
 
   Future<void> uploadImages() async {
     final provider = ref.read(carProvider.notifier);
-    await provider.uploadAllImages();
+    await provider.uploadCarImages();
   }
 }

@@ -1,3 +1,5 @@
+import 'package:carcentric/core/configs/appconfig.dart';
+import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/data/car_repo_impl.dart';
 import 'package:carcentric/domain/models/get_file_upload_url_response_model.dart';
@@ -30,7 +32,7 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
     final existingHashes = <String>{};
 
     for (final image in oldImages) {
-      final bytes = await image.readAsBytes();
+      final bytes = await image.file!.readAsBytes();
       existingHashes.add(sha256.convert(bytes).toString());
     }
 
@@ -39,16 +41,27 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
       final hash = sha256.convert(bytes).toString();
 
       if (existingHashes.add(hash)) {
-        oldImages.add(image);
+        final key = Appconfig().getImageKey();
+        oldImages.add(
+          FileUploadModel(
+            fileName: image.name,
+            fileKey: key,
+            file: image,
+            uploadUrl: '',
+          ),
+        );
       }
     }
 
     state = state.copyWith(carImageList: oldImages);
   }
 
-  Future<void> gettingUploadUrls(List<XFile> carImageList) async {
+  Future<void> gettingUploadUrls(List<FileUploadModel> carImageList) async {
     state = state.copyWith(apiCallStatus: .gettingUploadUrl);
     try {
+      carImageList.map((item) {
+        print('images keys before upload : ${item.fileKey}');
+      });
       final response = await carRepo.getUploadUrl(carImageList: carImageList);
 
       response.fold(
@@ -59,6 +72,9 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
           );
         },
         (response) async {
+          response.data?.map((item) {
+            print('image keys List ${item.fileKey}');
+          });
           state = state.copyWith(
             getFileUploadUrlResponseModel: response,
             apiCallStatus: .gettingUploadUrlSuccess,
@@ -76,20 +92,21 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
   Future<void> uploadCarImages() async {
     state = state.copyWith(apiCallStatus: .uploadingImages);
     final carImageFiles = state.carImageList;
-    final imageListToUpload = state.getFileUploadUrlResponseModel;
+    final imageListToUpload = state.getFileUploadUrlResponseModel?.data ?? [];
 
     final imageUploaded = state.imagesUploaded ?? [];
 
     final filesForUpload = carImageFiles
-        .where((item) => !imageUploaded.contains(item.name))
+        .where((item) => !imageUploaded.contains(item.fileKey))
         .toList();
 
-    final imageList = imageListToUpload?.data ?? [];
-
     try {
+      filesForUpload.map((item) {
+        print('images keys to upload : ${item.fileKey}');
+      });
       final response = await carRepo.uploadImages(
         carImageList: filesForUpload,
-        carImageListUrl: imageList,
+        carImageListUrl: imageListToUpload,
         onProgress: (String id, int sent, int total) async {
           Map<String, double> images = state.imageProgress;
 
@@ -133,14 +150,14 @@ class CarProviderNotifier extends Notifier<CarProviderState> {
 class CarProviderState extends Equatable {
   final CarApiState apiCallStatus;
   final ErrorModel? errorMessage;
-  List<XFile> carImageList = [];
-  GetFileUploadUrlResponseModel? getFileUploadUrlResponseModel;
-  List<String>? imagesUploaded;
-  Map<String, double> imageProgress;
+  final List<FileUploadModel> carImageList;
+  final GetFileUploadUrlResponseModel? getFileUploadUrlResponseModel;
+  final List<String>? imagesUploaded;
+  final Map<String, double> imageProgress;
 
   CarProviderState({
     required this.apiCallStatus,
-    List<XFile>? carImageList,
+    List<FileUploadModel>? carImageList,
     ErrorModel? errorMessage,
     this.getFileUploadUrlResponseModel,
     List<String>? imagesUploaded,
@@ -160,7 +177,7 @@ class CarProviderState extends Equatable {
 
   CarProviderState copyWith({
     CarApiState? apiCallStatus,
-    List<XFile>? carImageList,
+    List<FileUploadModel>? carImageList,
     ErrorModel? errorMessage,
     GetFileUploadUrlResponseModel? getFileUploadUrlResponseModel,
     List<String>? imagesUploaded,
@@ -180,10 +197,11 @@ class CarProviderState extends Equatable {
   @override
   List<Object?> get props => [
     apiCallStatus,
-    getFileUploadUrlResponseModel,
+    errorMessage,
     carImageList,
-    imageProgress,
+    getFileUploadUrlResponseModel,
     imagesUploaded,
+    imageProgress,
   ];
 }
 

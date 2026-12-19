@@ -36,34 +36,14 @@ class GetFileUploadUrlResponseModel {
 }
 
 class FileUrlModel {
-  FileOptions? options;
-
-  FileUrlModel({this.options});
-
-  FileUrlModel.fromJson(Map<String, dynamic> json) {
-    options = json['options'] != null
-        ? FileOptions.fromJson(json['options'])
-        : null;
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (options != null) {
-      data['options'] = options!.toJson();
-    }
-    return data;
-  }
-}
-
-class FileOptions {
   String? fileName;
   String? fileKey;
   String? uploadUrl;
   String? status;
 
-  FileOptions({this.fileName, this.fileKey, this.uploadUrl, this.status});
+  FileUrlModel({this.fileName, this.fileKey, this.uploadUrl, this.status});
 
-  FileOptions.fromJson(Map<String, dynamic> json) {
+  FileUrlModel.fromJson(Map<String, dynamic> json) {
     fileName = json['fileName'];
     fileKey = json['fileKey'];
     uploadUrl = json['uploadUrl'];

@@ -1,5 +1,6 @@
 import 'package:carcentric/core/models/user_model.dart';
 import 'package:mime/mime.dart';
+import 'package:uuid/uuid.dart';
 
 class Appconfig {
   static final Appconfig _singleton = Appconfig._internal();
@@ -35,9 +36,8 @@ class Appconfig {
     return contentType ?? 'application/octet-stream';
   }
 
-  String getImageKey(String filename) {
-    final id = user?.id;
-    final key = '$id-$filename';
+  String getImageKey() {
+    final key = Uuid().v4();
     return key;
   }
 
