@@ -1,7 +1,9 @@
 import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/domain/repositories/home_repo.dart';
+import 'package:carcentric/domain/repositories/search_repo.dart';
 import 'package:carcentric/presentation/blocs/cubits/home_page_cubit.dart';
+import 'package:carcentric/presentation/blocs/cubits/search_cubit.dart';
 import 'package:carcentric/presentation/pages/add_car_page.dart';
 import 'package:carcentric/presentation/pages/car_details_page.dart';
 import 'package:carcentric/presentation/pages/edit_profile_page.dart';
@@ -66,7 +68,14 @@ final routerConfig = GoRouter(
               // bottom navigation bar.
               path: SearchPage.path,
               builder: (BuildContext context, GoRouterState state) =>
-                  SearchPage(),
+                  BlocProvider(
+                    create: (context) => SearchCubit(
+                      repo: context.read<SearchRepo>(),
+                      prefs: context.read<SharedPreferences>(),
+                    ),
+                    child: SearchPage(),
+                  ),
+
               routes: [
                 // // The details screen to display stacked on navigator of the
                 // // first tab. This will cover screen A but not the application

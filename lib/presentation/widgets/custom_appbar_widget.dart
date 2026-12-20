@@ -1,4 +1,5 @@
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
+import 'package:carcentric/presentation/blocs/states/app_theme_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,22 +19,26 @@ class CustomAppBarWidget extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.watch<AppThemeCubit>().state.themeData;
-
-    return AppBar(
-      automaticallyImplyLeading: false,
-      leading: IconButton(
-        onPressed: () {
-          context.pop();
-          backButton();
-        },
-        icon: Icon(
-          Icons.arrow_back_ios_rounded,
-          color: theme.colorScheme.inversePrimary,
-        ),
-      ),
-      title: Text(title, style: theme.textTheme.headlineSmall),
-      actions: action,
+    return BlocBuilder<AppThemeCubit, AppThemeDataState>(
+      builder: (context, themestate) {
+        final theme = themestate.themeData;
+        return AppBar(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            onPressed: () {
+              context.pop();
+              backButton();
+            },
+            icon: Icon(
+              Icons.arrow_back_ios_rounded,
+              color: theme.colorScheme.inversePrimary,
+            ),
+          ),
+          title: Text(title, style: theme.textTheme.headlineSmall),
+          actions: action,
+        );
+      },
     );
   }
 

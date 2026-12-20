@@ -1,8 +1,8 @@
 import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/data/place_service.dart';
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
+import 'package:carcentric/presentation/blocs/states/app_theme_state.dart';
 import 'package:carcentric/presentation/widgets/circular_progress_widget.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
@@ -116,130 +116,147 @@ class _GoogleMapContainerState extends State<GoogleMapContainer> {
     final theme = context.watch<AppThemeCubit>().state.themeData;
     final placeService = context.read<PlaceService>();
 
-    return Scaffold(
-      body: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          GoogleMap(
-            myLocationEnabled: true,
-            myLocationButtonEnabled: false,
-            mapType: MapType.normal,
-            onMapCreated: _onMapCreated,
-            polygons: {polygon},
-            markers: _markers,
-            initialCameraPosition: CameraPosition(target: _center, zoom: 15.0),
-            minMaxZoomPreference: MinMaxZoomPreference(5, 21),
-            zoomControlsEnabled: false,
-            onTap: (newPosition) async {
-              if (Constants().isPointInsidePolygon(
-                newPosition,
-                Constants().getAfghanistanBorderCoordinates().toList(),
-              )) {
-                setState(() {
-                  _markers.removeWhere(
-                    (element) => element.markerId.value == 'primary',
-                  );
-                  _markers.add(
-                    Marker(
-                      markerId: const MarkerId('primary'),
-                      position: newPosition,
-                    ),
-                  );
-                });
-              }
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: SafeArea(
-              child: TypeAheadField<PlaceSuggestion>(
-                builder: (context, controller, focusNode) {
-                  _searchController = controller;
-
-                  return TextField(
-                    focusNode: focusNode,
-                    controller: controller,
-                    maxLines: 1,
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(
-                        Icons.search_outlined,
-                        color: theme.primaryColor,
-                      ),
-                      hintText: "Search for Car",
-                    ),
-                  );
-                },
-                hideOnEmpty: true,
-                suggestionsCallback: (String query) async {
-                  if (query.isEmpty) {
-                    return [];
+    return BlocBuilder<AppThemeCubit, AppThemeDataState>(
+      builder: (context, themeStat) {
+        return Scaffold(
+          body: Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              GoogleMap(
+                myLocationEnabled: true,
+                myLocationButtonEnabled: false,
+                mapType: MapType.normal,
+                onMapCreated: _onMapCreated,
+                polygons: {polygon},
+                markers: _markers,
+                initialCameraPosition: CameraPosition(
+                  target: _center,
+                  zoom: 15.0,
+                ),
+                minMaxZoomPreference: MinMaxZoomPreference(5, 21),
+                zoomControlsEnabled: false,
+                onTap: (newPosition) async {
+                  if (Constants().isPointInsidePolygon(
+                    newPosition,
+                    Constants().getAfghanistanBorderCoordinates().toList(),
+                  )) {
+                    setState(() {
+                      _markers.removeWhere(
+                        (element) => element.markerId.value == 'primary',
+                      );
+                      _markers.add(
+                        Marker(
+                          markerId: const MarkerId('primary'),
+                          position: newPosition,
+                        ),
+                      );
+                    });
                   }
-                  return await placeService.getSuggestions(query, 'en') ?? [];
                 },
-                itemBuilder:
-                    (BuildContext context, PlaceSuggestion suggestion) {
-                      return GestureDetector(
-                        onTap: () async {
-                          suggested = suggestion;
-                          hint = suggestion.description;
-                          if (_searchController != null) {
-                            _searchController!.text = "";
-                          }
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: SafeArea(
+                  child: TypeAheadField<PlaceSuggestion>(
+                    builder: (context, controller, focusNode) {
+                      _searchController = controller;
 
-                          Map<String, dynamic>? result = await placeService
-                              .fetchPlaceDetail(suggestion.placeId);
-
-                          if (result != null) {
-                            _markers.removeWhere(
-                              (element) => element.markerId.value == 'primary',
-                            );
-                            _markers.add(
-                              Marker(
-                                markerId: const MarkerId('primary'),
-                                position: LatLng(result['lat'], result['lng']),
-                              ),
-                            );
-                            mapController.animateCamera(
-                              CameraUpdate.newCameraPosition(
-                                CameraPosition(
-                                  target: LatLng(result['lat'], result['lng']),
-                                  zoom: 12.0,
-                                ),
-                              ),
-                            );
-
-                            Map<String, dynamic>? itemData = await placeService
-                                .fetchLatLngData(
-                                  LatLng(result['lat'], result['lng']),
-                                  'en',
-                                );
-
-                            widget.setData(itemData);
-                          }
-                          setState(() {});
-                        },
-                        child: ListTile(title: Text(suggestion.description)),
+                      return TextField(
+                        focusNode: focusNode,
+                        controller: controller,
+                        maxLines: 1,
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(
+                            Icons.search_outlined,
+                            color: theme.primaryColor,
+                          ),
+                          hintText: "Search for Car",
+                        ),
                       );
                     },
-                onSelected: (PlaceSuggestion value) {},
+                    hideOnEmpty: true,
+                    suggestionsCallback: (String query) async {
+                      if (query.isEmpty) {
+                        return [];
+                      }
+                      return await placeService.getSuggestions(query, 'en') ??
+                          [];
+                    },
+                    itemBuilder:
+                        (BuildContext context, PlaceSuggestion suggestion) {
+                          return GestureDetector(
+                            onTap: () async {
+                              suggested = suggestion;
+                              hint = suggestion.description;
+                              if (_searchController != null) {
+                                _searchController!.text = "";
+                              }
+
+                              Map<String, dynamic>? result = await placeService
+                                  .fetchPlaceDetail(suggestion.placeId);
+
+                              if (result != null) {
+                                _markers.removeWhere(
+                                  (element) =>
+                                      element.markerId.value == 'primary',
+                                );
+                                _markers.add(
+                                  Marker(
+                                    markerId: const MarkerId('primary'),
+                                    position: LatLng(
+                                      result['lat'],
+                                      result['lng'],
+                                    ),
+                                  ),
+                                );
+                                mapController.animateCamera(
+                                  CameraUpdate.newCameraPosition(
+                                    CameraPosition(
+                                      target: LatLng(
+                                        result['lat'],
+                                        result['lng'],
+                                      ),
+                                      zoom: 12.0,
+                                    ),
+                                  ),
+                                );
+
+                                Map<String, dynamic>? itemData =
+                                    await placeService.fetchLatLngData(
+                                      LatLng(result['lat'], result['lng']),
+                                      'en',
+                                    );
+
+                                widget.setData(itemData);
+                              }
+                              setState(() {});
+                            },
+                            child: ListTile(
+                              title: Text(suggestion.description),
+                            ),
+                          );
+                        },
+                    onSelected: (PlaceSuggestion value) {},
+                  ),
+                ),
               ),
+            ],
+          ),
+          floatingActionButton: Padding(
+            padding: .only(bottom: 80.h),
+            child: FloatingActionButton(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadiusGeometry.circular(100),
+              ),
+              backgroundColor: Colors.white,
+              child: isloadingMyLoacation
+                  ? CircularProgressWidget()
+                  : Icon(Icons.my_location),
+              onPressed: () => _goToMyLocation(context),
             ),
           ),
-        ],
-      ),
-      floatingActionButton: Padding(
-        padding: .only(bottom: 80.h),
-        child: FloatingActionButton(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(100),
-          ),
-          backgroundColor: Colors.white,
-          child: isloadingMyLoacation
-              ? CircularProgressWidget()
-              : Icon(Icons.my_location),
-          onPressed: () => _goToMyLocation(context),
-        ),
-      ),
+        );
+      },
     );
   }
 }

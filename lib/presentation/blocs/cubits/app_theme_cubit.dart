@@ -11,8 +11,8 @@ class AppThemeCubit extends Cubit<AppThemeDataState> {
   AppThemeCubit({required this.appLang})
     : super(
         AppThemeDataState(
-          themeMode: ThemeMode.system,
-          themeData: _buildTheme(appLang: appLang, mode: ThemeMode.system),
+          themeMode: ThemeMode.dark,
+          themeData: _buildTheme(appLang: appLang, mode: ThemeMode.dark),
         ),
       );
 
@@ -58,7 +58,9 @@ class AppThemeCubit extends Cubit<AppThemeDataState> {
         : 'BahijNazanin';
 
     return ThemeData(
-      scaffoldBackgroundColor: AppColors.scaffoldBackgroundColorLight,
+      scaffoldBackgroundColor: isLight
+          ? AppColors.scaffoldBackgroundColorLight
+          : AppColors.scaffoldBackgroundColor,
       focusColor: AppColors.focueButtonColorLight,
       unselectedWidgetColor: AppColors.unFocuButtonColorLigth,
       primaryColorLight: AppColors.blackColor,

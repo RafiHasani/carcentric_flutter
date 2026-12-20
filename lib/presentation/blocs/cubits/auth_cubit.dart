@@ -289,7 +289,7 @@ class AuthCubit extends Cubit<AuthProviderState> {
     final image = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (image != null) {
       final length = await image.length();
-      if (length > 1000) {
+      if (length > (1024 * 1024)) {
         emit(
           state.copyWith(
             errorMessage: ErrorModel(
