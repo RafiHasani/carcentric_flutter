@@ -65,7 +65,7 @@ class AppProviders {
 
           // Feature cubits that persist across routes
           BlocProvider<CarCubit>(
-            create: (context) => CarCubit(context.read<CarRepo>()),
+            create: (context) => CarCubit(repo: context.read<CarRepo>()),
           ),
         ],
         child: child,

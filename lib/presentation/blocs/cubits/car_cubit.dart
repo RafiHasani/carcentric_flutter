@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:async';
 
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/models/file_upload_model.dart';
@@ -10,9 +10,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 class CarCubit extends Cubit<CarState> {
-  final CarRepo carRepo;
+  final CarRepo repo;
 
-  CarCubit(this.carRepo) : super(CarState.initial());
+  CarCubit({required this.repo}) : super(CarState.initial());
 
   Future<void> pickCarImages() async {
     final images = await ImagePicker().pickMultiImage();
@@ -50,7 +50,7 @@ class CarCubit extends Cubit<CarState> {
   Future<void> gettingUploadUrls(List<FileUploadModel> carImageList) async {
     emit(state.copyWith(apiCallStatus: CarApiState.gettingUploadUrl));
     try {
-      final response = await carRepo.getUploadUrl(carImageList: carImageList);
+      final response = await repo.getUploadUrl(carImageList: carImageList);
 
       response.fold(
         (error) {
@@ -80,6 +80,12 @@ class CarCubit extends Cubit<CarState> {
     }
   }
 
+  final StreamController<Map<String, double>> _uploadProgressController =
+      StreamController<Map<String, double>>.broadcast();
+
+  Stream<Map<String, double>> get uploadProgressStream =>
+      _uploadProgressController.stream;
+
   Future<void> uploadCarImages() async {
     emit(state.copyWith(apiCallStatus: CarApiState.uploadingImages));
 
@@ -92,19 +98,19 @@ class CarCubit extends Cubit<CarState> {
         .toList();
 
     try {
-      final response = await carRepo.uploadImages(
+      final response = await repo.uploadImages(
         carImageList: filesForUpload,
         carImageListUrl: imageListToUpload,
-        onProgress: (String id, int sent, int total) async {
+        onProgress: (String id, int sent, int total) {
           if (total <= 0) return;
 
-          final progress = (sent / total).toDouble();
-          print('PUSH id=${jsonEncode(id)} progress=$progress');
+          final progress = sent / total;
 
-          final updated = Map<String, double>.from(state.imageProgress)
-            ..[id] = progress;
-
-          emit(state.copyWith(imageProgress: updated));
+          emit(
+            state.copyWith(
+              imageProgress: {...state.imageProgress, id: progress},
+            ),
+          );
         },
       );
 
@@ -134,5 +140,11 @@ class CarCubit extends Cubit<CarState> {
         ),
       );
     }
+  }
+
+  @override
+  Future<void> close() {
+    _uploadProgressController.close();
+    return super.close();
   }
 }

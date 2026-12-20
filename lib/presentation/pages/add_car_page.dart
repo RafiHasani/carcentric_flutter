@@ -58,7 +58,6 @@ class AddCarPageState extends State<AddCarPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Theme: only this widget's builder rebuilds on theme change.
     return BlocBuilder<AppThemeCubit, AppThemeDataState>(
       builder: (context, themeState) {
         final theme = themeState.themeData;
@@ -76,7 +75,6 @@ class AddCarPageState extends State<AddCarPage> {
             body: Form(
               key: addCarFormKey,
               child: BlocConsumer<CarCubit, CarState>(
-                // Side effects: show SnackBar on failure, etc.
                 listener: (context, carState) {
                   if (carState.apiCallStatus ==
                           CarApiState.uploadingImagesFailed &&
@@ -112,10 +110,12 @@ class AddCarPageState extends State<AddCarPage> {
                             BlocBuilder<HomePageCubit, HomePageState>(
                               builder: (context, homeState) {
                                 return DropdownButtonFormField<CarBrandModel>(
+                                  style: theme.textTheme.bodyMedium,
+
                                   initialValue: selectedBrand,
                                   hint: Text(
                                     'Brand',
-                                    style: TextStyle(fontSize: 10.sp),
+                                    style: theme.textTheme.bodySmall,
                                   ),
                                   dropdownColor:
                                       AppColors.containerBackroundColor,
@@ -166,6 +166,7 @@ class AddCarPageState extends State<AddCarPage> {
                             TextFormField(
                               controller: modelController,
                               maxLines: 1,
+                              style: theme.textTheme.bodyMedium,
                               decoration: const InputDecoration(
                                 hintText: 'Model',
                               ),
@@ -177,16 +178,17 @@ class AddCarPageState extends State<AddCarPage> {
                               initialValue: selectedYear,
                               hint: Text(
                                 'Year',
-                                style: TextStyle(fontSize: 10.sp),
+                                style: theme.textTheme.bodyMedium,
                               ),
                               dropdownColor: AppColors.containerBackroundColor,
+
                               items: Appconfig().carModelYears
                                   .map(
                                     (item) => DropdownMenuItem<String>(
                                       value: item.toString(),
                                       child: Text(
                                         item.toString(),
-                                        style: theme.textTheme.bodySmall,
+                                        style: theme.textTheme.bodyMedium,
                                       ),
                                     ),
                                   )
@@ -203,7 +205,7 @@ class AddCarPageState extends State<AddCarPage> {
                               initialValue: selectedCity,
                               hint: Text(
                                 'City',
-                                style: TextStyle(fontSize: 10.sp),
+                                style: theme.textTheme.bodyMedium,
                               ),
                               dropdownColor: AppColors.containerBackroundColor,
                               items: Appconfig().provinceList
@@ -265,7 +267,6 @@ class AddCarPageState extends State<AddCarPage> {
                               ),
                             ),
 
-                            // Image list — only rebuilds when carImageList or upload status changes
                             if (carState.carImageList.isNotEmpty)
                               Column(
                                 children: [
@@ -295,7 +296,9 @@ class AddCarPageState extends State<AddCarPage> {
                                         itemBuilder: (context, index) {
                                           final image = carState.carImageList
                                               .elementAt(index);
+
                                           final key = image.fileKey;
+
                                           return ImageCardViewWidget(
                                             key: ValueKey(key),
                                             image: image.file ?? XFile(''),

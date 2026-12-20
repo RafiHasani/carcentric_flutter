@@ -8,7 +8,6 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 class AuthRepoImpl implements AuthRepo {
-  @override
   final DioService dio;
 
   AuthRepoImpl({required this.dio});
@@ -164,10 +163,5 @@ class AuthRepoImpl implements AuthRepo {
     } on DioException catch (e) {
       return Left(e.error as ErrorModel);
     }
-  }
-
-  @override
-  set dio(DioService value) {
-    // TODO: implement dio
   }
 }

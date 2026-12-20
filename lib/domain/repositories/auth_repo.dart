@@ -1,12 +1,10 @@
 import 'package:carcentric/core/models/file_upload_model.dart';
-import 'package:carcentric/core/network_service/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/auth_response_model.dart';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 abstract class AuthRepo {
-  late final DioService dio;
   Future<Either<ErrorModel, AuthResponseModel>> login(
     Map<String, dynamic> body,
   );

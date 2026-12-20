@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mime/mime.dart';
 
 class CarRepoImpl implements CarRepo {
-  @override
   final DioService dio;
 
   CarRepoImpl({required this.dio});
@@ -85,21 +84,22 @@ class CarRepoImpl implements CarRepo {
     try {
       final futures = carImageList.map((image) async {
         final key = image.fileKey;
+        final file = image.file;
+        final fileLength = await file?.length();
         final uploadOption = carImageListUrl.firstWhere(
           (item) => item.fileKey == image.fileKey,
         );
 
-        final bytes = await image.file!.readAsBytes();
         final contentType =
             lookupMimeType(image.file?.path ?? '') ??
             'application/octet-stream';
 
         await dio.put(
           uploadOption.uploadUrl ?? '',
-          data: bytes,
+          data: file?.openRead(),
           options: Options(
             contentType: contentType,
-            headers: {Headers.contentLengthHeader: bytes.length},
+            headers: {Headers.contentLengthHeader: fileLength},
             extra: {'skipAuth': true},
           ),
           onSendProgress: (count, total) {
@@ -123,10 +123,5 @@ class CarRepoImpl implements CarRepo {
       debugPrint(e.toString());
       return Left(ErrorModel(error: e.toString(), statusCode: 0));
     }
-  }
-
-  @override
-  set dio(DioService value) {
-    // TODO: implement dio
   }
 }

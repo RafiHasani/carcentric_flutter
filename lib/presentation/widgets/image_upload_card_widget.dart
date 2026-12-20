@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
+import 'package:carcentric/presentation/blocs/states/car_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -20,11 +21,6 @@ class ImageCardViewWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<AppThemeCubit>().state.themeData;
-
-    // Only this widget rebuilds when this specific file's progress changes.
-    final progress = context.select<CarCubit, double>(
-      (cubit) => cubit.state.imageProgress[imageKey] ?? 0.0,
-    );
 
     return SizedBox(
       height: 140.h,
@@ -55,18 +51,46 @@ class ImageCardViewWidget extends StatelessWidget {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 20.h),
-              child: Row(
-                spacing: 4.w,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('${progress}%', style: theme.textTheme.bodySmall),
-                ],
-              ),
-            ),
+          BlocSelector<CarCubit, CarState, double>(
+            selector: (state) => state.imageProgress[imageKey] ?? 0.0,
+            builder: (context, targetProgress) {
+              return TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: targetProgress),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.linear,
+                builder: (context, animatedProgress, _) {
+                  final percent = (animatedProgress * 100).round();
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: 16.h,
+                    ).add(EdgeInsets.symmetric(horizontal: 8.w)),
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Row(
+                        spacing: 8.w,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Expanded(
+                            flex: 4,
+                            child: LinearProgressIndicator(
+                              value:
+                                  animatedProgress, // Must be 0.0 to 1.0, not 0 to 100
+                              backgroundColor: Colors.white,
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Colors.blueAccent,
+                              ),
+                              minHeight: 4.h,
+                              borderRadius: BorderRadius.circular(4.r),
+                            ),
+                          ),
+                          Text('$percent%', style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),
