@@ -208,6 +208,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       ),
 
                       DropdownButtonFormField<String>(
+                        style: theme.textTheme.bodyLarge,
                         initialValue: selectedCity,
                         hint: Text('City', style: TextStyle(fontSize: 10.sp)),
                         dropdownColor: AppColors.containerBackroundColor,
@@ -217,7 +218,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 value: item.toString(),
                                 child: Text(
                                   item.toString(),
-                                  style: theme.textTheme.bodySmall,
+                                  style: theme.textTheme.bodyLarge,
                                 ),
                               ),
                             )
