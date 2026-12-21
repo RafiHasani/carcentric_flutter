@@ -22,78 +22,97 @@ class ImageCardViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.watch<AppThemeCubit>().state.themeData;
 
-    return SizedBox(
-      height: 140.h,
-      width: 120.w,
-      child: Stack(
-        children: [
-          SizedBox(
-            height: 140.h,
-            width: 120.w,
-            child: Card(
-              clipBehavior: .antiAliasWithSaveLayer,
-              child: Image.file(File(image.path), fit: .cover),
-            ),
-          ),
-          Align(
-            alignment: .topEnd,
-            child: SizedBox(
-              height: 20.h,
-              width: 20.w,
-              child: Padding(
-                padding: .directional(top: 8.h, end: 8.w),
-                child: IconButton.filled(
-                  padding: .zero,
-                  iconSize: 12.r,
-                  onPressed: () {},
-                  icon: Icon(Icons.close),
+    return BlocBuilder<CarCubit, CarState>(
+      builder: (context, carState) {
+        return SizedBox(
+          height: 140.h,
+          width: 120.w,
+          child: Stack(
+            children: [
+              SizedBox(
+                height: 140.h,
+                width: 120.w,
+                child: Card(
+                  clipBehavior: .antiAliasWithSaveLayer,
+                  child: Image.file(File(image.path), fit: .cover),
                 ),
               ),
-            ),
-          ),
-          BlocSelector<CarCubit, CarState, double>(
-            selector: (state) => state.imageProgress[imageKey] ?? 0.0,
-            builder: (context, targetProgress) {
-              return TweenAnimationBuilder<double>(
-                tween: Tween<double>(end: targetProgress),
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.linear,
-                builder: (context, animatedProgress, _) {
-                  final percent = (animatedProgress * 100).round();
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: 16.h,
-                    ).add(EdgeInsets.symmetric(horizontal: 8.w)),
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Row(
-                        spacing: 8.w,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Expanded(
-                            flex: 4,
-                            child: LinearProgressIndicator(
-                              value:
-                                  animatedProgress, // Must be 0.0 to 1.0, not 0 to 100
-                              backgroundColor: Colors.white,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Colors.blueAccent,
-                              ),
-                              minHeight: 4.h,
-                              borderRadius: BorderRadius.circular(4.r),
-                            ),
-                          ),
-                          Text('$percent%', style: theme.textTheme.bodySmall),
-                        ],
-                      ),
+              Align(
+                alignment: .topEnd,
+                child: SizedBox(
+                  height: 20.h,
+                  width: 20.w,
+                  child: Padding(
+                    padding: .directional(top: 8.h, end: 8.w),
+                    child: IconButton.filled(
+                      padding: .zero,
+                      iconSize: 12.r,
+                      onPressed: () {},
+                      icon: Icon(Icons.close),
                     ),
+                  ),
+                ),
+              ),
+
+              BlocSelector<CarCubit, CarState, double>(
+                selector: (state) => state.imageProgress[imageKey] ?? 0.0,
+                builder: (context, targetProgress) {
+                  return TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: targetProgress),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.linear,
+                    builder: (context, animatedProgress, _) {
+                      final percent = (animatedProgress * 100).round();
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: 16.h,
+                        ).add(EdgeInsets.symmetric(horizontal: 8.w)),
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Row(
+                            spacing: 8.w,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Expanded(
+                                flex: 4,
+                                child: LinearProgressIndicator(
+                                  value:
+                                      animatedProgress, // Must be 0.0 to 1.0, not 0 to 100
+                                  backgroundColor: Colors.white,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        Colors.blueAccent,
+                                      ),
+                                  minHeight: 4.h,
+                                  borderRadius: BorderRadius.circular(4.r),
+                                ),
+                              ),
+                              Text(
+                                '$percent%',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
-              );
-            },
+              ),
+
+              if (!carState.imagesUploaded.contains(imageKey))
+                Center(
+                  child: IconButton.outlined(
+                    onPressed: () {
+                      context.read<CarCubit>().uploadCarImages();
+                    },
+                    icon: Icon(Icons.cloud_upload_outlined),
+                  ),
+                ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

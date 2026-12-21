@@ -1,4 +1,5 @@
 import 'package:carcentric/core/constants/endpoints.dart';
+import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/core/network_service/dio_service.dart';
 
 import 'package:carcentric/core/utils/error_model.dart';
@@ -10,7 +11,6 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 class HomeRepoImpl implements HomeRepo {
-  @override
   final DioService dio;
 
   HomeRepoImpl({required this.dio});
@@ -22,14 +22,14 @@ class HomeRepoImpl implements HomeRepo {
   }
 
   @override
-  Future<Either<ErrorModel, CarBrandsResponseModel>> getCarsBrands({
+  Future<Either<ErrorModel, List<CarBrandModel>>> getCarsBrands({
     String? qeury,
   }) async {
     try {
       final response = await dio.get(Endpoints.getCarBrands);
       if (response.statusCode == 200) {
         final json = response.data;
-        final brands = CarBrandsResponseModel.fromJson(json);
+        final brands = CarBrandsResponseModel.fromJson(json).data ?? [];
         return Right(brands);
       } else {
         return Left(
@@ -70,10 +70,5 @@ class HomeRepoImpl implements HomeRepo {
     } on DioException catch (e) {
       return Left(e.error as ErrorModel);
     }
-  }
-
-  @override
-  set dio(DioService value) {
-    // TODO: implement dio
   }
 }

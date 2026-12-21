@@ -1,6 +1,8 @@
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/models/address_model.dart';
 import 'package:carcentric/core/models/car_brand_model.dart';
+import 'package:carcentric/domain/models/car_dto.dart';
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/home_page_cubit.dart';
@@ -119,7 +121,7 @@ class AddCarPageState extends State<AddCarPage> {
                                   ),
                                   dropdownColor:
                                       AppColors.containerBackroundColor,
-                                  items: homeState.carBrandsResponseModel?.data
+                                  items: homeState.carBrandsList
                                       ?.map(
                                         (
                                           item,
@@ -337,13 +339,26 @@ class AddCarPageState extends State<AddCarPage> {
                         addCarFormKey.currentState?.validate() ?? false;
                     if (!isValid) return;
 
-                    debugPrint('Title: ${titleController.text}');
-                    debugPrint('Brand: ${brandController.text}');
-                    debugPrint('Model: ${modelController.text}');
-                    debugPrint('Year: $selectedYear');
-                    debugPrint('City: $selectedCity');
-                    debugPrint('Address 1: ${addressLine1Controller.text}');
-                    debugPrint('Address 2: ${addressLine2Controller.text}');
+                    final carDto = CreateCarDto(
+                      title: titleController.text.trim(),
+                      brand: brandController.text.trim(),
+                      model: modelController.text.trim(),
+                      year: int.parse('${selectedYear ?? DateTime.now().year}'),
+                      pricePerDay: 45.0,
+                      address: Address(
+                        addressLine1: addressLine1Controller.text.trim(),
+                        addressLine2: addressLine2Controller.text.trim(),
+                        city: selectedCity,
+                        coordinate: AddressCoordinate(
+                          lat: 34.5553,
+                          lng: 69.2075,
+                        ),
+                      ),
+                      isAvailable: true,
+                      images: [],
+                    );
+
+                    context.read<CarCubit>().addCar(carDto);
                   },
                   child: const Text('Submit'),
                 ),

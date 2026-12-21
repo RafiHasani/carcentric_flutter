@@ -68,7 +68,7 @@ class _StateHomePage extends State<HomePage> {
             final theme = themeState.themeData;
             return BlocBuilder<HomePageCubit, HomePageState>(
               builder: (context, homeState) {
-                final brandList = homeState.carBrandsResponseModel?.data ?? [];
+                final brandList = homeState.carBrandsList ?? [];
                 final recentlyAddedCars =
                     homeState.recentlyAddedCars?.data?.data ?? [];
 

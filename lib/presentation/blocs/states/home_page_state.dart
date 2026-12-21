@@ -1,5 +1,5 @@
+import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
-import 'package:carcentric/domain/models/car_brands_response_model.dart';
 import 'package:carcentric/domain/models/home_response_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -34,7 +34,7 @@ enum HomeApiState {
 class HomePageState extends Equatable {
   final HomeApiState apiCallStatus;
   final ErrorModel? errorMessage;
-  final CarBrandsResponseModel? carBrandsResponseModel;
+  final List<CarBrandModel>? carBrandsList;
   final HomeResponseModel? homePageData;
   final HomeResponseModel? recentlyAddedCars;
 
@@ -47,7 +47,7 @@ class HomePageState extends Equatable {
   const HomePageState({
     this.apiCallStatus = HomeApiState.initial,
     this.errorMessage,
-    this.carBrandsResponseModel,
+    this.carBrandsList,
     this.recentlyAddedCars,
     this.homePageData,
     this.carsMostSold,
@@ -59,7 +59,7 @@ class HomePageState extends Equatable {
   const HomePageState.initial()
     : apiCallStatus = HomeApiState.initial,
       errorMessage = null,
-      carBrandsResponseModel = null,
+      carBrandsList = null,
       homePageData = null,
       recentlyAddedCars = null,
       carsMostSold = null,
@@ -70,7 +70,7 @@ class HomePageState extends Equatable {
   HomePageState copyWith({
     HomeApiState? apiCallStatus,
     ErrorModel? errorMessage,
-    CarBrandsResponseModel? carBrandsResponseModel,
+    List<CarBrandModel>? carBrandsList,
     HomeResponseModel? homePageData,
     HomeResponseModel? recentlyAddedCars,
     HomeResponseModel? carsMostSold,
@@ -81,8 +81,7 @@ class HomePageState extends Equatable {
     return HomePageState(
       apiCallStatus: apiCallStatus ?? this.apiCallStatus,
       errorMessage: errorMessage ?? this.errorMessage,
-      carBrandsResponseModel:
-          carBrandsResponseModel ?? this.carBrandsResponseModel,
+      carBrandsList: carBrandsList ?? this.carBrandsList,
       homePageData: homePageData ?? this.homePageData,
       recentlyAddedCars: recentlyAddedCars ?? this.recentlyAddedCars,
       carsMostSold: carsMostSold ?? this.carsMostSold,
@@ -96,7 +95,7 @@ class HomePageState extends Equatable {
   List<Object?> get props => [
     apiCallStatus,
     errorMessage,
-    carBrandsResponseModel,
+    carBrandsList,
     homePageData,
     recentlyAddedCars,
     carsMostSold,

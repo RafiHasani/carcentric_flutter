@@ -39,23 +39,34 @@ class FileUrlModel {
   String? fileName;
   String? fileKey;
   String? uploadUrl;
+  String? downloadUrl;
   String? status;
 
-  FileUrlModel({this.fileName, this.fileKey, this.uploadUrl, this.status});
+  FileUrlModel({
+    this.fileName,
+    this.fileKey,
+    this.uploadUrl,
+    this.downloadUrl,
+    this.status,
+  });
 
-  FileUrlModel.fromJson(Map<String, dynamic> json) {
-    fileName = json['fileName'];
-    fileKey = json['fileKey'];
-    uploadUrl = json['uploadUrl'];
-    status = json['status'];
+  factory FileUrlModel.fromJson(Map<String, dynamic> json) {
+    return FileUrlModel(
+      fileName: json['fileName'],
+      fileKey: json['fileKey'],
+      uploadUrl: json['uploadUrl'],
+      downloadUrl: json['downloadUrl'],
+      status: json['status'],
+    );
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['fileName'] = fileName;
-    data['fileKey'] = fileKey;
-    data['uploadUrl'] = uploadUrl;
-    data['status'] = status;
-    return data;
+    return {
+      'fileName': fileName,
+      'fileKey': fileKey,
+      'uploadUrl': uploadUrl,
+      'downloadUrl': downloadUrl,
+      'status': status,
+    };
   }
 }

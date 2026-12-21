@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
+import 'package:carcentric/domain/models/car_dto.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:carcentric/presentation/blocs/states/car_state.dart';
 import 'package:crypto/crypto.dart';
@@ -64,7 +65,7 @@ class CarCubit extends Cubit<CarState> {
         (response) {
           emit(
             state.copyWith(
-              getFileUploadUrlResponseModel: response,
+              uploadUrls: response,
               apiCallStatus: CarApiState.gettingUploadUrlSuccess,
             ),
           );
@@ -80,18 +81,12 @@ class CarCubit extends Cubit<CarState> {
     }
   }
 
-  final StreamController<Map<String, double>> _uploadProgressController =
-      StreamController<Map<String, double>>.broadcast();
-
-  Stream<Map<String, double>> get uploadProgressStream =>
-      _uploadProgressController.stream;
-
   Future<void> uploadCarImages() async {
     emit(state.copyWith(apiCallStatus: CarApiState.uploadingImages));
 
     final carImageFiles = state.carImageList;
-    final imageListToUpload = state.getFileUploadUrlResponseModel?.data ?? [];
-    final imageUploaded = state.imagesUploaded ?? [];
+    final imageListToUpload = state.uploadUrls ?? [];
+    final imageUploaded = state.imagesUploaded;
 
     final filesForUpload = carImageFiles
         .where((item) => !imageUploaded.contains(item.fileKey))
@@ -124,9 +119,11 @@ class CarCubit extends Cubit<CarState> {
           );
         },
         (response) {
+          final uploadedImages = [...state.imagesUploaded, ...response];
+
           emit(
             state.copyWith(
-              imagesUploaded: response,
+              imagesUploaded: uploadedImages,
               apiCallStatus: CarApiState.uploadingImagesSuccess,
             ),
           );
@@ -142,9 +139,44 @@ class CarCubit extends Cubit<CarState> {
     }
   }
 
-  @override
-  Future<void> close() {
-    _uploadProgressController.close();
-    return super.close();
+  Future<void> addCar(CreateCarDto carDto) async {
+    emit(state.copyWith(apiCallStatus: .addingCar));
+
+    final imageUrls = state.uploadUrls ?? [];
+    final uploadedImages = state.imagesUploaded;
+
+    try {
+      final uploads = uploadedImages.map((item) {
+        final url = imageUrls.firstWhere((url) {
+          return item == url.fileKey;
+        });
+        return url.downloadUrl ?? '';
+      }).toList();
+
+      carDto.copyWith(images: uploads);
+
+      final response = await repo.addCar(car: carDto);
+
+      response.fold(
+        (error) {
+          emit(
+            state.copyWith(
+              errorMessage: error,
+              apiCallStatus: CarApiState.addingCarFailed,
+            ),
+          );
+        },
+        (response) {
+          emit(state.copyWith(apiCallStatus: CarApiState.addingCarSuccess));
+        },
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          apiCallStatus: CarApiState.addingCarFailed,
+          errorMessage: ErrorModel(error: e.toString(), statusCode: 400),
+        ),
+      );
+    }
   }
 }

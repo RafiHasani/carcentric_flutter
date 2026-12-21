@@ -13,4 +13,8 @@ class Endpoints {
   static const String uploadProfilePhoto = 'users/uploadprofile';
 
   static const String getUploadUrl = 'cars/getuploadurl';
+
+  //Cars
+
+  static const String addCar = '/cars/add';
 }

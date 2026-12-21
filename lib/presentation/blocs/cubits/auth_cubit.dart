@@ -127,6 +127,7 @@ class AuthCubit extends Cubit<AuthProviderState> {
         },
         (response) async {
           Appconfig().user = response.user;
+          Appconfig().token = response.user?.accessToken;
 
           await storeToLocal(
             user: response.user!,

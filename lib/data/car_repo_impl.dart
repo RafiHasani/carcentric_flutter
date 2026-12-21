@@ -4,6 +4,7 @@ import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/network_service/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/car_brands_response_model.dart';
+import 'package:carcentric/domain/models/car_dto.dart';
 import 'package:carcentric/domain/models/get_file_upload_url_response_model.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:dio/dio.dart';
@@ -17,15 +18,14 @@ class CarRepoImpl implements CarRepo {
   CarRepoImpl({required this.dio});
 
   @override
-  Future<Either<ErrorModel, CarBrandsResponseModel>> addCar({
-    required CarModel car,
+  Future<Either<ErrorModel, CarModel>> addCar({
+    required CreateCarDto car,
   }) async {
     try {
-      final response = await dio.get(Endpoints.getCarBrands);
+      final response = await dio.post(Endpoints.addCar);
       if (response.statusCode == 200) {
-        final json = response.data;
-        final brands = CarBrandsResponseModel.fromJson(json);
-        return Right(brands);
+        final car = CarModel.fromJson(response.data);
+        return Right(car);
       } else {
         return Left(
           ErrorModel(
@@ -40,7 +40,7 @@ class CarRepoImpl implements CarRepo {
   }
 
   @override
-  Future<Either<ErrorModel, GetFileUploadUrlResponseModel>> getUploadUrl({
+  Future<Either<ErrorModel, List<FileUrlModel>>> getUploadUrl({
     required List<FileUploadModel> carImageList,
   }) async {
     try {
@@ -61,7 +61,10 @@ class CarRepoImpl implements CarRepo {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final json = response.data;
         final fileUploadUrls = GetFileUploadUrlResponseModel.fromJson(json);
-        return Right(fileUploadUrls);
+
+        final uploadUrlList = fileUploadUrls.data ?? [];
+
+        return Right(uploadUrlList);
       } else {
         return Left(
           ErrorModel(

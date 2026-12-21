@@ -34,7 +34,7 @@ class HomePageCubit extends Cubit<HomePageState> {
           emit(
             state.copyWith(
               apiCallStatus: HomeApiState.gettingCarBrandsDataSuccess,
-              carBrandsResponseModel: data,
+              carBrandsList: data,
             ),
           );
         },
