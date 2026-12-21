@@ -3,8 +3,8 @@ import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/network_service/dio_service.dart';
 import 'package:carcentric/core/utils/error_model.dart';
-import 'package:carcentric/domain/models/car_brands_response_model.dart';
 import 'package:carcentric/domain/models/car_dto.dart';
+import 'package:carcentric/domain/models/car_response_model.dart';
 import 'package:carcentric/domain/models/get_file_upload_url_response_model.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:dio/dio.dart';
@@ -22,9 +22,10 @@ class CarRepoImpl implements CarRepo {
     required CreateCarDto car,
   }) async {
     try {
-      final response = await dio.post(Endpoints.addCar);
-      if (response.statusCode == 200) {
-        final car = CarModel.fromJson(response.data);
+      final response = await dio.post(Endpoints.addCar, data: car.toJson());
+      if (response.statusCode == 201) {
+        final apiResponse = ApiResponseModel.fromJson(response.data);
+        final car = CarModel.fromJson(apiResponse.data);
         return Right(car);
       } else {
         return Left(

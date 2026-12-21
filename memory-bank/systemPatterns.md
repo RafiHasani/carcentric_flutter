@@ -12,29 +12,33 @@ lib/
 └── presentation/  # Presentation layer - UI, widgets, pages
 ```
 
-## 🔗 State Management: Riverpod v3.0.3
+## State Management: Flutter Bloc ^9.1.4
 
 ### Provider Types Used
 
-#### 1. StateNotifierProvider (Network Status)
+#### 1. Bloc (Network Status)
 ```dart
-final networkStatusProvider = StateNotifierProvider<NetworkStatusProvider, bool>((ref) => NetworkStatusProvider());
+class NetworkStatusEvent {}
+class NetworkStatusState { final bool isConnected; NetworkStatusState({required this.isConnected}); }
+final networkStatusBloc = Bloc<NetworkStatusEvent, NetworkStatusState>(NetworkStatusState(isConnected: false));
 ```
-- Purpose: Manages network connectivity state
-- State Type: `bool` (true = connected, false = disconnected)
+- Purpose: Manages network connectivity state using Bloc
+- State Type: `NetworkStatusState` with `isConnected` boolean
 
-#### 2. NotifierProvider (Async Data)
+#### 2. BlocProvider (Async Data)
 ```dart
-final homePageProvider = NotifierProvider<HomePageProvider, HomePageProviderState>(() => HomePageProvider());
+class HomePageEvent {}
+class HomePageState { final AsyncValue data; }
+final homePageBloc = Bloc<HomePageEvent, HomePageState>(HomePageState(data: const AsyncValue.data(null)));
 ```
-- Purpose: Fetches and manages asynchronous data
+- Purpose: Fetches and manages asynchronous data using Bloc
 - Uses `AsyncValue<T>` (loading, success, error)
 
-### Provider Design Principles
-1. Single Responsibility: Each provider manages one domain
-2. Auto-dispose: Background providers use auto-dispose
-3. Separation: State vs Data providers kept separate
-4. Lazy Initialization: Providers initialized only when watched
+### Bloc Design Principles
+1. Single Responsibility: Each Bloc manages one domain
+2. Stream Disposal: Background Blocs properly close subscriptions
+3. Separation: Events, States, and Blocs kept separate
+4. Lazy Initialization: Blocs initialized only when accessed via BlocProvider
 
 ### Repository Pattern
 
@@ -47,7 +51,7 @@ abstract class AuthRepo {
 }
 ```
 
-Repositories are provided via Riverpod with DioService injection.
+Repositories are provided via Bloc with DioService injection.
 
 ## 🌐 API Client Layer: Dio with Interceptors
 
@@ -59,7 +63,7 @@ Repositories are provided via Riverpod with DioService injection.
    - 401 → Logout user, show auth error
    - 500 → Log error
    - BadResponse → Extract message from response body
-4. Network Status: Update NetworkStatusProvider
+4. Network Status: Update NetworkStatusBloc
 
 ### Error Model Wrapper
 ```dart
@@ -71,20 +75,20 @@ class ErrorModel implements Exception {
 
 ## 🎨 UI Composition Pattern
 
-### ConsumerWidget Pattern
-UI components that need to consume Riverpod state:
+### BlocBuilder Pattern
+UI components that need to consume Bloc state:
 
 ```dart
-class HomePage extends ConsumerStatefulWidget {
+class HomePage extends StatefulWidget {
   @override
-  ConsumerState<HomePage> createState() => _StateHomePage();
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _StateHomePage extends ConsumerState<HomePage> {
+class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
-    final homeProvider = ref.watch(homePageProvider);
-    ref.listen(authProvider, (prev, next) { /* ... */ });
+    final homeState = context.watch<HomePageBloc>().state;
+    context.listen<AuthBloc>((prev, next) { /* ... */ });
     return Scaffold(body: ...);
   }
 }
@@ -124,13 +128,13 @@ class Appconfig {
 
 Hardcoded Afghanistan border coordinates as Set<LatLng> with 118 coordinate points for location-based filtering using ray casting algorithm.
 
-## 🎯 Provider Disposal Pattern
+## 🎯 Bloc Disposal Pattern
 
-Background providers use `dispose: true` for auto-dispose when unused.
+Background Blocs properly close streams when unused using the `close()` method or through Bloc lifecycle management.
 
 ## 📐 Widget Composition Hierarchy
 
 ```
 Material App → GoRouter → BottomNavigationBar → Scaffold → 
-CustomScrollView → SliverAppBar/ListView → ConsumerWidget → ref.watch
+CustomScrollView → SliverAppBar/ListView → BlocBuilder → context.watch
 ```

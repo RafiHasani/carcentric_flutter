@@ -10,12 +10,12 @@ Provide a unified codebase experience across Android, iOS, and Web platforms for
 Follows Clean Architecture principles with:
 - **Domain Layer**: Abstract repositories and models
 - **Data Layer**: Repository implementations using Dio HTTP client
-- **Presentation Layer**: UI pages with Riverpod state management
+- **Presentation Layer**: UI pages with Bloc state management
 
 ## 🔧 Tech Stack Summary
 - **Language**: Dart (Flutter SDK ≥3.10.0)
 - **UI Framework**: Material UI (Material 3)
-- **State Management**: Flutter Riverpod v3.0.3
+- **State Management**: Flutter Bloc ^9.1.4
 - **Routing**: GoRouter v18.1.4
 - **Network Client**: Dio v5.9.2 with custom interceptors
 - **Backend Communication**: REST API via Dio
@@ -31,7 +31,7 @@ lib/
 │   ├── models/             # Domain models (User, Car, Address)
 │   ├── network/            # Dio client and interceptors
 │   ├── utils/              # Helper functions
-│   └── app_providers/      # Riverpod providers
+│   └── app_blocs/          # Bloc state management
 ├── data/                   # Repository implementations
 ├── domain/                 # Repository abstractions & response models
 ├── presentation/           # UI pages, widgets, providers
@@ -58,7 +58,7 @@ memory-bank/               # Project documentation (this directory)
 10. File upload progress tracking
 
 ## 📦 Dependencies (pubspec.yaml)
-- **Core**: flutter_riverpod, go_router, dio, equatable
+- **Core**: flutter_bloc, go_router, dio, equatable
 - **UI**: material_ui, flutter_screenutil, carousel_slider
 - **Network**: cached_network_image, connectivity_plus
 - **Maps**: google_maps_flutter, geolocator
@@ -91,6 +91,6 @@ memory-bank/               # Project documentation (this directory)
 
 ## 🔧 Development Notes
 - Uses singleton pattern for Appconfig
-- Riverpod with auto-dispose for background providers
+- Bloc with stream closers for background state management
 - Custom error handling with ErrorModel wrapper
 - Afghanistan province list hardcoded in AppConfig

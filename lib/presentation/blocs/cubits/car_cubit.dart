@@ -153,9 +153,9 @@ class CarCubit extends Cubit<CarState> {
         return url.downloadUrl ?? '';
       }).toList();
 
-      carDto.copyWith(images: uploads);
+      final car = carDto.copyWith(images: uploads);
 
-      final response = await repo.addCar(car: carDto);
+      final response = await repo.addCar(car: car);
 
       response.fold(
         (error) {
@@ -178,5 +178,13 @@ class CarCubit extends Cubit<CarState> {
         ),
       );
     }
+  }
+
+  void removeSelectedImage(String imageKey) {
+    List<FileUploadModel> images = List.from(state.carImageList);
+
+    images.removeWhere((item) => item.fileKey == imageKey);
+
+    emit(state.copyWith(carImageList: images));
   }
 }

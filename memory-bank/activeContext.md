@@ -62,7 +62,7 @@ class HomePageProvider extends Notifier<HomePageProviderState> {
 
 ### Architecture Decisions
 1. **Clean Architecture**: Layered structure (domain/data/presentation)
-2. **Riverpod v3**: Chose over Bloc for state management
+2. **Bloc**: Chose Bloc for state management
 3. **Dio with Interceptors**: Custom HTTP client with built-in error handling
 4. **GoRouter 18**: Declarative navigation with StatefulNavigationShell
 

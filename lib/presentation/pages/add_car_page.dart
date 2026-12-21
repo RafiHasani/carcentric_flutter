@@ -1,5 +1,7 @@
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
+import 'package:carcentric/core/constants/enums.dart';
+import 'package:carcentric/core/extensions/context_extension.dart';
 import 'package:carcentric/core/models/address_model.dart';
 import 'package:carcentric/core/models/car_brand_model.dart';
 import 'package:carcentric/domain/models/car_dto.dart';
@@ -16,6 +18,7 @@ import 'package:carcentric/presentation/widgets/svg_network_widget.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,6 +42,7 @@ class AddCarPageState extends State<AddCarPage> {
 
   String? selectedYear;
   String? selectedCity;
+  CarType? selectedType;
   CarBrandModel? selectedBrand;
 
   @override
@@ -56,6 +60,12 @@ class AddCarPageState extends State<AddCarPage> {
       return '$fieldName is required';
     }
     return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<HomePageCubit>().getCarBrands();
   }
 
   @override
@@ -81,9 +91,14 @@ class AddCarPageState extends State<AddCarPage> {
                   if (carState.apiCallStatus ==
                           CarApiState.uploadingImagesFailed &&
                       carState.errorMessage != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(carState.errorMessage!.error)),
+                    context.showMySnackBar(
+                      content: carState.errorMessage!.error,
                     );
+                  } else if (carState.apiCallStatus == .addingCarSuccess) {
+                    context.showMySnackBar(content: 'Adding car successful');
+                    context.pop();
+                  } else if (carState.apiCallStatus == .addingCarFailed) {
+                    context.showMySnackBar(content: 'Adding car failed');
                   }
                 },
                 builder: (context, carState) {
@@ -173,6 +188,31 @@ class AddCarPageState extends State<AddCarPage> {
                                 hintText: 'Model',
                               ),
                               validator: (v) => requiredValidator(v, 'Model'),
+                            ),
+                            // Type
+                            DropdownButtonFormField<CarType>(
+                              initialValue: selectedType,
+                              hint: Text(
+                                'Type',
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              dropdownColor: AppColors.containerBackroundColor,
+
+                              items: CarType.values
+                                  .map(
+                                    (item) => DropdownMenuItem<CarType>(
+                                      value: item,
+                                      child: Text(
+                                        item.label,
+                                        style: theme.textTheme.bodyMedium,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (v) =>
+                                  setState(() => selectedType = v),
+                              validator: (v) =>
+                                  (v == null) ? 'Car type is required' : null,
                             ),
 
                             // Year
@@ -341,9 +381,10 @@ class AddCarPageState extends State<AddCarPage> {
 
                     final carDto = CreateCarDto(
                       title: titleController.text.trim(),
-                      brand: brandController.text.trim(),
+                      brand: selectedBrand?.name ?? '',
                       model: modelController.text.trim(),
                       year: int.parse('${selectedYear ?? DateTime.now().year}'),
+                      carType: selectedType ?? CarType.commercial,
                       pricePerDay: 45.0,
                       address: Address(
                         addressLine1: addressLine1Controller.text.trim(),

@@ -10,7 +10,7 @@
 
 ### 2. Core Infrastructure
 - ✅ Dio HTTP client with interceptors configured
-- ✅ Riverpod providers setup for state management
+- ✅ Bloc providers setup for state management
 - ✅ SharedPreferences for local storage
 - ✅ Appconfig singleton for global configuration
 - ✅ AppColors and typography constants defined

@@ -131,9 +131,9 @@ Click Result → Details View
 - **Light Theme**: Background #F9F9F9, Accent #B9BCBB
 - Material 3 typography via `textTheme` from Material UI
 
-### Design Patterns Used
-1. **ConsumerWidget**: Stateful Riverpod consumers
-2. **Provider pattern**: State management via Riverpod
+### State Management Patterns Used
+1. **BlocBuilder**: Stateful Bloc consumers for UI state
+2. **BlocProvider**: State management via Bloc pattern
 3. **Sliver-based scrolling**: CustomScrollView for app-wide scrollbars
 4. **ValueNotifier**: For selecting brands/filter state
 5. **PageController**: For carousel/slider components

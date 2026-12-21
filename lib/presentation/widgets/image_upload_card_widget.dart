@@ -47,7 +47,9 @@ class ImageCardViewWidget extends StatelessWidget {
                     child: IconButton.filled(
                       padding: .zero,
                       iconSize: 12.r,
-                      onPressed: () {},
+                      onPressed: () {
+                        context.read<CarCubit>().removeSelectedImage(imageKey);
+                      },
                       icon: Icon(Icons.close),
                     ),
                   ),
@@ -103,9 +105,7 @@ class ImageCardViewWidget extends StatelessWidget {
               if (!carState.imagesUploaded.contains(imageKey))
                 Center(
                   child: IconButton.outlined(
-                    onPressed: () {
-                      context.read<CarCubit>().uploadCarImages();
-                    },
+                    onPressed: () {},
                     icon: Icon(Icons.cloud_upload_outlined),
                   ),
                 ),

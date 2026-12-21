@@ -11,7 +11,7 @@
 ### Core Frameworks
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `flutter_riverpod` | ^3.0.3 | State management (v3 syntax) |
+| `flutter_bloc` | ^9.1.4 | State management (Bloc pattern) |
 | `go_router` | ^18.1.4 | Declarative routing with StatefulNavigationShell |
 | `dio` | ^5.9.2 | HTTP client with interceptors |
 
@@ -145,7 +145,7 @@ enum AppLang { fa, ps, en }
 ### Language Storage
 - Language preference stored in SharedPreferences
 - Key: 'appLang'
-- Provider: `appLangProvider` manages locale state
+- Bloc: `appLangBloc` manages locale state
 
 ## 🔐 Environment Configuration
 

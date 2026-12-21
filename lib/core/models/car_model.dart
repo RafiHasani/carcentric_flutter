@@ -1,78 +1,71 @@
 import 'package:carcentric/core/models/address_model.dart';
-import 'package:carcentric/core/models/user_model.dart';
 
 class CarModel {
-  String? id;
-  String? title;
-  String? brand;
-  String? model;
-  int? year;
-  int? pricePerDay;
-  String? type;
-  Address? address;
-  bool? isAvailable;
-  List<String>? images;
-  String? ownerId;
-  UserModel? owner;
-  String? createdAt;
-  String? slug;
+  final String id;
+  final String title;
+  final String brand;
+  final String model;
+  final int year;
+  final double pricePerDay;
+  final String type;
+  final Address? address;
+  final bool isAvailable;
+  final List<String> images;
+  final String ownerId;
+  final String slug;
+  final DateTime createdAt;
 
-  CarModel({
-    this.id,
-    this.title,
-    this.brand,
-    this.model,
-    this.year,
-    this.pricePerDay,
-    this.type,
+  const CarModel({
+    required this.id,
+    required this.title,
+    required this.brand,
+    required this.model,
+    required this.year,
+    required this.pricePerDay,
+    required this.type,
     this.address,
-    this.isAvailable,
-    this.images,
-    this.ownerId,
-    this.owner,
-    this.createdAt,
-    this.slug,
+    required this.isAvailable,
+    required this.images,
+    required this.ownerId,
+    required this.slug,
+    required this.createdAt,
   });
 
-  CarModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    title = json['title'];
-    brand = json['brand'];
-    model = json['model'];
-    year = json['year'];
-    pricePerDay = json['price'];
-    type = json['type'];
-    address = json['address'] != null
-        ? Address.fromJson(json['address'])
-        : null;
-    isAvailable = json['isAvailable'];
-    images = json['images']?.cast<String>().toList() ?? [];
-    ownerId = json['ownerId'];
-    owner = json['owner'] != null ? UserModel.fromJson(json['owner']) : null;
-    createdAt = json['createdAt'];
-    slug = json['slug'];
+  factory CarModel.fromJson(Map<String, dynamic> json) {
+    return CarModel(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      brand: json['brand'] as String,
+      model: json['model'] as String,
+      year: (json['year'] as num).toInt(),
+      pricePerDay: (json['pricePerDay'] as num).toDouble(),
+      type: json['type'] as String,
+      address: json['address'] == null
+          ? null
+          : Address.fromJson(json['address'] as Map<String, dynamic>),
+      isAvailable: json['isAvailable'] as bool,
+      images: List<String>.from(json['images'] ?? []),
+      ownerId: json['ownerId'] as String,
+      slug: json['slug'] as String,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+    );
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['title'] = title;
-    data['brand'] = brand;
-    data['model'] = model;
-    data['year'] = year;
-    data['pricePerDay'] = pricePerDay;
-    data['type'] = type;
-    if (address != null) {
-      data['address'] = address!.toJson();
-    }
-    data['isAvailable'] = isAvailable;
-    data['images'] = images;
-    data['ownerId'] = ownerId;
-    if (owner != null) {
-      data['owner'] = owner!.toJson();
-    }
-    data['createdAt'] = createdAt;
-    data['slug'] = slug;
-    return data;
+    return {
+      'id': id,
+      'title': title,
+      'brand': brand,
+      'model': model,
+      'year': year,
+      'pricePerDay': pricePerDay,
+      'type': type,
+      'address': address?.toJson(),
+      'isAvailable': isAvailable,
+      'images': images,
+      'ownerId': ownerId,
+      'slug': slug,
+      'createdAt': createdAt.toIso8601String(),
+    };
   }
 }

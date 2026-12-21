@@ -6,7 +6,7 @@ This directory manages the CarCentric cross-platform application interface layer
 * **Language**: Dart (Flutter SDK)
 * **Target Configurations**: Android (Material 3), iOS (Cupertino), and HTML5 Canvas engines for Web browsers.
 * **Network Client Engine**: **Dio** client configured with global logging and token injection interceptors.
-* **State Management Architecture**: Riverpod
+* **State Management Architecture**: Flutter Bloc ^9.1.4
 
 ## ⚡ Core Implementations
 
