@@ -150,6 +150,7 @@ class AddCarPageState extends State<AddCarPage> {
                                                 style:
                                                     theme.textTheme.bodyMedium,
                                               ),
+                                              16.horizontalSpace,
                                               SizedBox(
                                                 width: 32.h,
                                                 height: 20.h,
@@ -224,7 +225,7 @@ class AddCarPageState extends State<AddCarPage> {
                               ),
                               dropdownColor: AppColors.containerBackroundColor,
 
-                              items: Appconfig().carModelYears
+                              items: Appconfig().carModelYears.reversed
                                   .map(
                                     (item) => DropdownMenuItem<String>(
                                       value: item.toString(),

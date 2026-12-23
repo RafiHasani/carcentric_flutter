@@ -30,8 +30,8 @@ class SearchPageCardWidget extends StatelessWidget {
                 height: 260.h,
                 width: 200.w,
                 child: CachedNetworkImageWidget(
-                  image: (item.images != null && (item.images ?? []).isNotEmpty)
-                      ? item.images?.first
+                  image: ((item.images).isNotEmpty)
+                      ? item.images.first
                       : 'assets/images/1.jpg',
                   fit: .cover,
                 ),
@@ -106,7 +106,7 @@ class SearchPageCardWidget extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              '${item.title}',
+                              item.title,
                               overflow: .ellipsis,
                               style: theme.textTheme.bodySmall,
                             ),

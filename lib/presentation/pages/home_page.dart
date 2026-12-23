@@ -26,7 +26,7 @@ class HomePage extends StatefulWidget {
 class _StateHomePage extends State<HomePage> {
   final TextEditingController searchController = TextEditingController();
 
-  final ValueNotifier<int> selectedBrandIndex = ValueNotifier<int>(0);
+  final ValueNotifier<int>? selectedBrandIndex = ValueNotifier<int>(-1);
   final PageController controller = PageController(
     initialPage: 10,
     viewportFraction: 0.60,
@@ -42,7 +42,6 @@ class _StateHomePage extends State<HomePage> {
   }
 
   Future<void> loadData() async {
-    selectedBrandIndex.value = 0;
     final futures = <Future>[];
     final cubit = context.read<HomePageCubit>();
 
@@ -130,18 +129,28 @@ class _StateHomePage extends State<HomePage> {
                               final item = brandList[index];
                               return GestureDetector(
                                 onTap: () {
-                                  selectedBrandIndex.value = index;
-                                  final brand = brandList[index];
-                                  getRecentlyAddedCarsByBrand(brand);
+                                  if (selectedBrandIndex?.value == index) {
+                                    selectedBrandIndex?.value = -1;
+
+                                    getRecentlyAddedCarsByBrand(
+                                      CarBrandModel(name: 'all'),
+                                    );
+                                  } else {
+                                    selectedBrandIndex?.value = index;
+                                    final brand = brandList[index];
+                                    getRecentlyAddedCarsByBrand(brand);
+                                  }
                                 },
                                 child: ValueListenableBuilder(
-                                  valueListenable: selectedBrandIndex,
+                                  valueListenable:
+                                      selectedBrandIndex ??
+                                      ValueNotifier<int>(-1),
                                   builder: (context, value, child) {
                                     return BrandsChipWidget(
                                       key: ValueKey(item.name),
                                       brand: item,
                                       isSelected:
-                                          selectedBrandIndex.value == index,
+                                          selectedBrandIndex?.value == index,
                                     );
                                   },
                                 ),
@@ -179,10 +188,9 @@ class _StateHomePage extends State<HomePage> {
                                 height: 300.h,
                                 aspectRatio: 16 / 9,
                                 viewportFraction: 0.6,
-                                enableInfiniteScroll: true,
+                                enableInfiniteScroll: false,
                                 reverse: false,
                                 autoPlay: false,
-                                autoPlayInterval: Duration(seconds: 3),
                                 autoPlayAnimationDuration: Duration(
                                   milliseconds: 800,
                                 ),
