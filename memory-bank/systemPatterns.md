@@ -138,3 +138,13 @@ Background Blocs properly close streams when unused using the `close()` method o
 Material App → GoRouter → BottomNavigationBar → Scaffold → 
 CustomScrollView → SliverAppBar/ListView → BlocBuilder → context.watch
 ```
+
+## 🔲 Grid View Pattern for Car Details (GridView.builder)
+
+- **Layout**: 2-column grid with `SliverGridDelegateWithFixedCrossAxisCount`, fixed row height (`mainAxisExtent: 72.h`), `mainAxisSpacing: 8.h` / `crossAxisSpacing: 8.w`, `shrinkWrap: true` + `NeverScrollableScrollPhysics` inside non-scrollable Column
+- **Data**: dynamic `itemCount` from a private `_CarDetailItem(label, value)` list built from `CarModel` fields (Brand, Model, Year, Type via `CarTypeExtension.label`, Price/day, Availability)
+- **Colors (theme-driven, no hardcoded hex)**:
+  - Card background: `theme.colorScheme.primaryContainer` (maps to AppColors.containerBackroundColor in dark / containerBackroundColorLight in light, via theme_data.dart)
+  - Label text: `theme.textTheme.bodySmall` with `onSurfaceVariant`
+  - Value text: `theme.textTheme.bodyMedium` with `onSurface`
+- **Anti-patterns avoided**: do not combine `childAspectRatio` with `mainAxisExtent` (mutually exclusive); do not hardcode `itemCount`; avoid nested duplicate paddings

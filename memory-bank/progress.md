@@ -32,6 +32,13 @@
 - ✅ RecentlyAddedCarsWidget carousel implementation
 - ✅ Pull-to-refresh support
 
+### 4.1 Car Details Page
+- ✅ CarDetailsPage with image PageView carousel + SmoothPageIndicator
+- ✅ GridView.builder displaying real car data (Brand, Model, Year, Type, Price/day, Availability) with theme-driven colors
+- ✅ Availability status indicator (dynamic Available/Unavailable text)
+- ⏳ "Lease it" button not wired to booking flow yet
+- ⏳ AppBar back/like buttons have empty onPressed handlers
+
 ### 5. Search Functionality
 - ✅ SearchPage with category filtering chips
 - ✅ CategoryFilterChipWidget with selection state

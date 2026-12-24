@@ -71,6 +71,13 @@ class HomePageProvider extends Notifier<HomePageProviderState> {
 2. **Material 3 Design**: Native Material design tokens and color system
 3. **Dark Theme Default**: Chose dark theme as default (user preference)
 4. **Afghanistan-Focused**: Geospatial features scoped to Afghanistan
+5. **Theme-driven colors in car details grid**: Card background uses `theme.colorScheme.primaryContainer` (mapped to AppColors.containerBackroundColor/containerBackroundColorLight in theme_data.dart); labels use `onSurfaceVariant`, values use `onSurface` for automatic light/dark adaptation
+
+### Latest Changes (Car Details Page)
+- Rebuilt GridView.builder in CarDetailsPage to show real car data (Brand, Model, Year, Type via CarType label, Price per day, Availability) instead of hardcoded "Transmission" placeholders
+- Fixed grid design issues: removed conflicting `childAspectRatio: 0.1` with `mainAxisExtent`, added main/cross axis spacing, removed duplicate double padding, dynamic `itemCount`
+- Fixed "Availalbe" typo → dynamic 'Available'/'Unavailable' text
+- Removed unused imports (app_colors, carousel_slider, go_router)
 
 ### Technical Decisions
 1. **Singleton Appconfig**: Central configuration management
