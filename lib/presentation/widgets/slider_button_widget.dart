@@ -1,3 +1,7 @@
+import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
+import 'package:carcentric/presentation/blocs/states/app_theme_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SliderButtonWidget extends StatefulWidget {
@@ -111,136 +115,139 @@ class _SliderButtonWidgetState extends State<SliderButtonWidget>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    // Theme‑driven defaults when the widget colors are not explicitly provided
-    final effectiveActiveColor =
-        widget.activeColor ??
-        (colorScheme.brightness == Brightness.dark
-            ? const Color(0xFF5B5F65) // containerBackroundColor dark
-            : const Color(0xFFB9BCBB)); // containerBackroundColorLight light
-    final effectiveSuccessColor =
-        widget.successColor ?? const Color(0xFF16A34A);
-    final effectiveTrackColor =
-        widget.trackColor ?? colorScheme.primaryContainer;
-    final effectiveLabelColor =
-        widget.labelColor ??
-        (colorScheme.brightness == Brightness.dark
-            ? Colors.white
-            : const Color(0xFF1F6FEB)); // fallback primary
+    return BlocBuilder<AppThemeCubit, AppThemeDataState>(
+      builder: (context, state) {
+        final theme = state.themeData;
+        final colorScheme = Theme.of(context).colorScheme;
+        final effectiveActiveColor =
+            widget.activeColor ??
+            (state.themeMode == .dark
+                ? const Color(0xFF5B5F65) // containerBackroundColor dark
+                : const Color(
+                    0xFFB9BCBB,
+                  )); // containerBackroundColorLight light
+        final effectiveSuccessColor =
+            widget.successColor ?? const Color(0xFF16A34A);
+        final effectiveTrackColor =
+            widget.trackColor ?? colorScheme.primaryContainer;
+        final effectiveLabelColor =
+            widget.labelColor ??
+            (colorScheme.brightness == Brightness.dark
+                ? Colors.white
+                : const Color(0xFF1F6FEB)); // fallback primary
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final trackWidth = constraints.maxWidth;
+            final maxDrag = _maxDrag(trackWidth);
+            maxDrag == 0 ? 0.0 : (_dragX / maxDrag).clamp(0.0, 1.0);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final trackWidth = constraints.maxWidth;
-        final maxDrag = _maxDrag(trackWidth);
-        final progress = maxDrag == 0
-            ? 0.0
-            : (_dragX / maxDrag).clamp(0.0, 1.0);
+            final activeColor = _done
+                ? effectiveSuccessColor
+                : effectiveActiveColor;
 
-        final fillWidth = widget.handleSize + _dragX + widget.padding * 2;
-        final activeColor = _done
-            ? effectiveSuccessColor
-            : effectiveActiveColor;
-
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragStart: (d) => _onDragStart(d, maxDrag),
-          onHorizontalDragUpdate: (d) => _onDragUpdate(d, maxDrag),
-          onHorizontalDragEnd: (d) => _onDragEnd(d, maxDrag),
-          onHorizontalDragCancel: () =>
-              _onDragEnd(DragEndDetails(primaryVelocity: 0), maxDrag),
-          child: Align(
-            child: Container(
-              height: widget.height,
-              decoration: BoxDecoration(
-                color: effectiveTrackColor,
-                borderRadius: BorderRadius.circular(widget.height / 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  // Center label
-                  Center(
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 250),
-                      opacity: _done ? 0 : 1,
-                      child: Text(
-                        widget.label,
-                        style: TextStyle(
-                          color: effectiveLabelColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          letterSpacing: 0.2,
-                        ),
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (d) => _onDragStart(d, maxDrag),
+              onHorizontalDragUpdate: (d) => _onDragUpdate(d, maxDrag),
+              onHorizontalDragEnd: (d) => _onDragEnd(d, maxDrag),
+              onHorizontalDragCancel: () =>
+                  _onDragEnd(DragEndDetails(primaryVelocity: 0), maxDrag),
+              child: Align(
+                child: Container(
+                  height: widget.height,
+                  decoration: BoxDecoration(
+                    color: effectiveTrackColor,
+                    borderRadius: BorderRadius.circular(widget.height / 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.06),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
+                    ],
                   ),
-
-                  // Done label
-                  Center(
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 300),
-                      opacity: _done ? 1 : 0,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.check_circle,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            widget.confirmedLabel,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
+                  child: Stack(
+                    children: [
+                      // Center label
+                      Center(
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 250),
+                          opacity: _done ? 0 : 1,
+                          child: Text(
+                            widget.label,
+                            style: TextStyle(
+                              color: effectiveLabelColor,
+                              fontWeight: FontWeight.w600,
                               fontSize: 14,
                               letterSpacing: 0.2,
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
 
-                  // Draggable handle
-                  Positioned(
-                    left: widget.padding + _dragX,
-                    top: widget.padding,
-                    child: GestureDetector(
-                      onTap: _done ? null : () => _complete(maxDrag),
-                      child: Container(
-                        width: widget.handleSize,
-                        height: widget.handleSize,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: activeColor.withOpacity(0.35),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          _done ? Icons.check : Icons.arrow_forward,
-                          color: activeColor,
-                          size: 22,
+                      // Done label
+                      Center(
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 300),
+                          opacity: _done ? 1 : 0,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: _done
+                                    ? Colors.green
+                                    : theme.primaryColor,
+                                size: 20,
+                              ),
+                              8.horizontalSpace,
+                              Text(
+                                widget.confirmedLabel,
+                                style: TextStyle(
+                                  color: theme.primaryColor,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14.sp,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+
+                      // Draggable handle
+                      Positioned(
+                        left: widget.padding + _dragX,
+                        top: widget.padding,
+                        child: GestureDetector(
+                          onTap: _done ? null : () => _complete(maxDrag),
+                          child: Container(
+                            width: widget.handleSize,
+                            height: widget.handleSize,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: activeColor.withAlpha(35),
+                                  blurRadius: 16.r,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              _done ? Icons.check : Icons.arrow_forward,
+                              color: activeColor,
+                              size: 16.h,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
