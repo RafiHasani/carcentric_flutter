@@ -1,3 +1,4 @@
+import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/core/models/user_model.dart';
 import 'package:mime/mime.dart';
 import 'package:uuid/uuid.dart';
@@ -25,7 +26,7 @@ class Appconfig {
   );
 
   String getImageUrl(String imagePath) {
-    return '$minioBaseUrl$imagePath';
+    return '$minioBaseUrl${Constants.carcentricBucket}/$imagePath';
   }
 
   String getFileContentType(String path) {
@@ -38,7 +39,7 @@ class Appconfig {
 
   String getImageKey() {
     final key = Uuid().v4();
-    return key;
+    return '${Constants.carsBrandsBucketPath}$key';
   }
 
   List<String> provinceList = [

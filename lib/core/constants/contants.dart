@@ -6,6 +6,14 @@ class Constants {
   static const authToken = 'authToken';
   static const user = 'user';
 
+  static const usersProfileBucketPath = 'users';
+  static const carsBucketPath = 'cars';
+  static const carcentricBucket = 'carcentric';
+
+  static const carsBrandsBucketPath = '${Constants.carsBucketPath}/brands';
+  static const usersDocumentBucketPath =
+      '${Constants.usersProfileBucketPath}/documents';
+
   static const children = 'children';
   static const parent = 'parent';
   static const products = 'products';
