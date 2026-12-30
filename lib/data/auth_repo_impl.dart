@@ -151,6 +151,7 @@ class AuthRepoImpl implements AuthRepo {
 
       if (response.statusCode == 204 || response.statusCode == 201) {
         final responseModel = AuthResponseModel.fromJson(response.data);
+
         return Right(responseModel);
       } else {
         return left(

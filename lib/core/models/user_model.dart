@@ -41,7 +41,7 @@ class UserModel {
       phone: json['phone'],
       createdAt: json['createdAt'],
       updatedAt: json['updatedAt'],
-      accessToken: json['accessToken'],
+      accessToken: json['access_token'],
     );
   }
 
@@ -56,7 +56,7 @@ class UserModel {
       'phone': phone,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
-      'accessToken': accessToken,
+      'access_token': accessToken,
     };
   }
 }
