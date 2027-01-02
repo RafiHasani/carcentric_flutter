@@ -116,11 +116,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       },
       builder: (context, authState) {
         return Scaffold(
-          appBar: CustomAppBarWidget(
-            title: 'Edit Profile',
-            action: [],
-            backButton: () {},
-          ),
+          appBar: CustomAppBarWidget(title: 'Edit Profile', action: []),
           body: HideKeyboardWidget(
             child: LoaderWidget(
               isLoading: authState.authState == AuthState.updatingProfile,

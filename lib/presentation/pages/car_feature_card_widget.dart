@@ -11,12 +11,10 @@ class CarFeatureCardWidget extends StatefulWidget {
     super.key,
     required this.feature,
     required this.callback,
-    this.showSwitch = true,
   });
 
   final CarFeature feature;
   final Function(CarFeature feature) callback;
-  final bool showSwitch;
 
   @override
   State<CarFeatureCardWidget> createState() => _CarFeatureCardWidgetState();
@@ -41,27 +39,35 @@ class _CarFeatureCardWidgetState extends State<CarFeatureCardWidget> {
             mainAxisAlignment: .center,
             spacing: 4.h,
             children: [
-              if (!widget.showSwitch)
-                ImageWidget(logo: widget.feature.assetPath),
-              Text(widget.feature.title, style: theme.textTheme.bodySmall),
-              if (widget.showSwitch)
-                Row(
-                  mainAxisAlignment: .end,
-                  children: [
-                    SizedBox(
-                      height: 28.h,
-                      child: Switch.adaptive(
-                        value: currentValue,
-                        onChanged: (val) {
-                          setState(() {
-                            currentValue = val;
-                          });
-                          widget.callback(widget.feature);
-                        },
+              Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  ImageWidget(
+                    logo: widget.feature.assetPath,
+                    color: theme.iconTheme.color,
+                  ),
+
+                  Row(
+                    mainAxisAlignment: .end,
+                    children: [
+                      SizedBox(
+                        height: 28.h,
+                        child: Switch.adaptive(
+                          value: currentValue,
+                          onChanged: (val) {
+                            setState(() {
+                              currentValue = val;
+                            });
+                            widget.callback(widget.feature);
+                          },
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
+              ),
+
+              Text(widget.feature.title, style: theme.textTheme.bodySmall),
             ],
           ),
         );

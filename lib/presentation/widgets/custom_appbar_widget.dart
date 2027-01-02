@@ -14,7 +14,7 @@ class CustomAppBarWidget extends StatelessWidget
     super.key,
     required this.title,
     required this.action,
-    required this.backButton,
+    this.backButton,
   });
 
   @override

@@ -21,7 +21,7 @@ class _CarFeatureSwitchWidgetState extends State<CarFeatureSwitchWidget> {
       physics: NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisExtent: 60.h,
+        mainAxisExtent: 64.h,
         mainAxisSpacing: 4.h,
         crossAxisSpacing: 4.w,
       ),

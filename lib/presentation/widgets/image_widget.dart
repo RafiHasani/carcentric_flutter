@@ -1,4 +1,3 @@
-import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:carcentric/presentation/widgets/svg_network_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,11 +6,13 @@ class ImageWidget extends StatelessWidget {
   final String logo;
   final double height;
   final double width;
+  final Color? color;
   const ImageWidget({
     super.key,
     required this.logo,
     this.height = 20,
     this.width = 20,
+    this.color,
   });
 
   @override
@@ -31,13 +32,9 @@ class ImageWidget extends StatelessWidget {
                   ),
                 )
               : SizedBox(
-                  height: height,
-                  width: width,
-                  child: CachedNetworkImageWidget(
-                    image: logo,
-                    height: height,
-                    width: width,
-                  ),
+                  height: 28.h,
+                  width: 28.w,
+                  child: Image.asset(logo, color: color),
                 )
         : SizedBox(
             height: height,

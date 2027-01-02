@@ -2,7 +2,6 @@ import 'package:carcentric/core/constants/app_colors.dart';
 import 'package:carcentric/core/constants/enums.dart';
 import 'package:carcentric/domain/models/car_dto.dart';
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
-import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
 import 'package:carcentric/presentation/blocs/states/app_theme_state.dart';
 import 'package:carcentric/presentation/widgets/app_textfield_widget.dart';
 import 'package:carcentric/presentation/widgets/car_feature_switch_widget.dart';

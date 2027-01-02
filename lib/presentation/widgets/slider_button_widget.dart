@@ -106,13 +106,6 @@ class _SliderButtonWidgetState extends State<SliderButtonWidget>
     widget.onConfirmed();
   }
 
-  void _reset(double maxDrag) {
-    setState(() {
-      _done = false;
-      _dragX = 0;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AppThemeCubit, AppThemeDataState>(

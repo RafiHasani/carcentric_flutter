@@ -1,7 +1,6 @@
-import 'package:carcentric/core/constants/enums.dart';
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
-import 'package:carcentric/presentation/pages/car_feature_card_widget.dart';
+import 'package:carcentric/presentation/pages/car_details_feature_card_widget.dart';
 import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/image_widget.dart';
@@ -38,7 +37,6 @@ class _CarDetailsPageState extends State<CarDetailsPage> {
             icon: Icon(Icons.thumb_up_alt_outlined),
           ),
         ],
-        backButton: () {},
       ),
       body: SafeArea(
         bottom: false,
@@ -175,7 +173,7 @@ class _CarDetailsPageState extends State<CarDetailsPage> {
                             gridDelegate:
                                 SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
-                                  mainAxisExtent: 48.h,
+                                  mainAxisExtent: 60.h,
                                   mainAxisSpacing: 4.h,
                                   crossAxisSpacing: 4.w,
                                 ),
@@ -184,10 +182,8 @@ class _CarDetailsPageState extends State<CarDetailsPage> {
                               final features = widget.car.features;
                               final feature = features[index];
 
-                              return CarFeatureCardWidget(
+                              return CarDetailsFeatureCardWidget(
                                 feature: feature,
-                                showSwitch: false,
-                                callback: (CarFeature feature) {},
                               );
                             },
                           ),

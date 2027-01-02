@@ -1,10 +1,8 @@
 import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/domain/models/car_dto.dart';
-import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:carcentric/domain/repositories/home_repo.dart';
 import 'package:carcentric/domain/repositories/search_repo.dart';
-import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/home_page_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/search_cubit.dart';
 import 'package:carcentric/presentation/pages/add_car_page.dart';

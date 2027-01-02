@@ -1,6 +1,5 @@
 import 'package:carcentric/core/configs/appconfig.dart';
 import 'package:carcentric/core/constants/app_colors.dart';
-import 'package:carcentric/core/constants/enums.dart';
 import 'package:carcentric/core/extensions/context_extension.dart';
 import 'package:carcentric/core/models/address_model.dart';
 import 'package:carcentric/core/models/car_brand_model.dart';
@@ -12,7 +11,6 @@ import 'package:carcentric/presentation/blocs/states/app_theme_state.dart';
 import 'package:carcentric/presentation/blocs/states/car_state.dart';
 import 'package:carcentric/presentation/blocs/states/home_page_state.dart';
 import 'package:carcentric/presentation/pages/add_car_specs_page.dart';
-import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/image_upload_card_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
@@ -81,11 +79,7 @@ class AddCarPageState extends State<AddCarPage> {
             // no-op
           },
           child: Scaffold(
-            appBar: CustomAppBarWidget(
-              title: 'Add Car',
-              action: [],
-              backButton: () {},
-            ),
+            appBar: CustomAppBarWidget(title: 'Add Car', action: []),
             body: Form(
               key: addCarFormKey,
               child: BlocConsumer<CarCubit, CarState>(

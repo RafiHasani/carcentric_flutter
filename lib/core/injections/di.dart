@@ -12,7 +12,6 @@ import 'package:carcentric/presentation/blocs/cubits/auth_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/home_page_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/network_cubit.dart';
-import 'package:carcentric/presentation/blocs/cubits/search_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/timer_cubit.dart';
 import 'package:carcentric/presentation/blocs/states/app_lang_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
