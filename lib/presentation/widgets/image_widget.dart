@@ -16,26 +16,37 @@ class ImageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return logo.contains('svg')
-        ? SizedBox(
-            height: height,
-            width: width,
-            child: SvgNetworkWidget(
-              image: logo,
-              width: width,
-              height: height,
-              fit: .contain,
-              errorWidgetSize: 20.h,
-              imageColor: Colors.white,
-            ),
-          )
+    return logo != ''
+        ? logo.contains('svg')
+              ? SizedBox(
+                  height: height,
+                  width: width,
+                  child: SvgNetworkWidget(
+                    image: logo,
+                    width: width,
+                    height: height,
+                    fit: .contain,
+                    errorWidgetSize: 20.h,
+                    imageColor: Colors.white,
+                  ),
+                )
+              : SizedBox(
+                  height: height,
+                  width: width,
+                  child: CachedNetworkImageWidget(
+                    image: logo,
+                    height: height,
+                    width: width,
+                  ),
+                )
         : SizedBox(
             height: height,
             width: width,
-            child: CachedNetworkImageWidget(
-              image: logo,
+            child: Image.asset(
               height: height,
               width: width,
+              fit: .cover,
+              'assets/logo/logo.png',
             ),
           );
   }

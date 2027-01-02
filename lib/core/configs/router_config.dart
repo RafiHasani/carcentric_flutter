@@ -1,5 +1,6 @@
 import 'package:carcentric/core/configs/carcentric_bottom_navigation.dart';
 import 'package:carcentric/core/models/car_model.dart';
+import 'package:carcentric/domain/models/car_dto.dart';
 import 'package:carcentric/domain/repositories/car_repo.dart';
 import 'package:carcentric/domain/repositories/home_repo.dart';
 import 'package:carcentric/domain/repositories/search_repo.dart';
@@ -7,6 +8,7 @@ import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/home_page_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/search_cubit.dart';
 import 'package:carcentric/presentation/pages/add_car_page.dart';
+import 'package:carcentric/presentation/pages/add_car_specs_page.dart';
 import 'package:carcentric/presentation/pages/car_details_page.dart';
 import 'package:carcentric/presentation/pages/edit_profile_page.dart';
 import 'package:carcentric/presentation/pages/home_page.dart';
@@ -50,13 +52,42 @@ final routerConfig = GoRouter(
                     child: const HomePage(),
                   ),
               routes: [
+                // GoRoute(
+                //   path: AddCarPage.path,
+                //   builder: (BuildContext context, GoRouterState state) {
+                //     return AddCarPage();
+                // return MultiBlocProvider(
+                //   providers: [
+                //     BlocProvider<HomePageCubit>(
+                //       create: (BuildContext context) => HomePageCubit(
+                //         repo: context.read<HomeRepo>(),
+                //         prefs: context.read<SharedPreferences>(),
+                //       ),
+                //     ),
+                //     BlocProvider<CarCubit>(
+                //       create: (BuildContext context) =>
+                //           CarCubit(repo: context.read<CarRepo>()),
+                //     ),
+                //   ],
+                //   child: AddCarPage(),
+                // );
+                // },
+                // routes: [
+                //   GoRoute(
+                //     path: AddCarSpecsPage.path,
+                //     builder: (BuildContext context, GoRouterState state) {
+                //       return AddCarSpecsPage();
+                //     },
+                //   ),
+                // ],
+                // ),
                 GoRoute(
-                  parentNavigatorKey: _rootNavigatorKey,
                   path: CarDetailsPage.path,
                   builder: (BuildContext context, GoRouterState state) {
                     final car = state.extra as CarModel;
                     return CarDetailsPage(car: car);
                   },
+                  routes: [],
                 ),
               ],
             ),
@@ -163,30 +194,24 @@ final routes = [
   ),
 
   GoRoute(
-    path: AddCarPage.path,
+    path: EditProfilePage.path,
     builder: (context, state) {
-      return MultiBlocProvider(
-        providers: [
-          BlocProvider<HomePageCubit>(
-            create: (BuildContext context) => HomePageCubit(
-              repo: context.read<HomeRepo>(),
-              prefs: context.read<SharedPreferences>(),
-            ),
-          ),
-          BlocProvider<CarCubit>(
-            create: (BuildContext context) =>
-                CarCubit(repo: context.read<CarRepo>()),
-          ),
-        ],
-        child: AddCarPage(),
-      );
+      return EditProfilePage();
     },
   ),
 
   GoRoute(
-    path: EditProfilePage.path,
+    path: AddCarPage.path,
     builder: (context, state) {
-      return EditProfilePage();
+      return AddCarPage();
+    },
+  ),
+
+  GoRoute(
+    path: AddCarSpecsPage.path,
+    builder: (context, state) {
+      final dto = state.extra as CreateCarDto;
+      return AddCarSpecsPage(dto: dto);
     },
   ),
 ];

@@ -8,7 +8,7 @@ class CustomAppBarWidget extends StatelessWidget
     implements PreferredSizeWidget {
   final String title;
   final List<Widget> action;
-  final Function() backButton;
+  final Function()? backButton;
 
   const CustomAppBarWidget({
     super.key,
@@ -27,8 +27,11 @@ class CustomAppBarWidget extends StatelessWidget
           automaticallyImplyLeading: false,
           leading: IconButton(
             onPressed: () {
-              context.pop();
-              backButton();
+              if (backButton != null) {
+                backButton?.call();
+              } else {
+                context.pop();
+              }
             },
             icon: Icon(
               Icons.arrow_back_ios_rounded,

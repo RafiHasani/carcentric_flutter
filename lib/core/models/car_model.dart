@@ -1,3 +1,4 @@
+import 'package:carcentric/core/constants/enums.dart';
 import 'package:carcentric/core/models/address_model.dart';
 
 class CarModel {
@@ -7,7 +8,13 @@ class CarModel {
   final String model;
   final int year;
   final double pricePerDay;
-  final String type;
+  final CarType type;
+  final FuelType fuelType;
+  final Drivetrain? drivetrain;
+  final int doors;
+  final double mileage;
+  final double? trunkSpace;
+  final List<CarFeature> features;
   final Address? address;
   final bool isAvailable;
   final List<String> images;
@@ -23,6 +30,12 @@ class CarModel {
     required this.year,
     required this.pricePerDay,
     required this.type,
+    required this.fuelType,
+    this.drivetrain,
+    required this.doors,
+    required this.mileage,
+    this.trunkSpace,
+    required this.features,
     this.address,
     required this.isAvailable,
     required this.images,
@@ -39,14 +52,46 @@ class CarModel {
       model: json['model'] as String,
       year: (json['year'] as num).toInt(),
       pricePerDay: (json['pricePerDay'] as num).toDouble(),
-      type: json['type'] as String,
+
+      // Backend uses "type", while CreateCarDto uses "carType".
+      type: CarType.values.firstWhere(
+        (e) => e.name == (json['type'] ?? json['carType']),
+        orElse: () => CarType.suv,
+      ),
+
+      fuelType: FuelType.fromApiValue(json['fuelType'] as String? ?? 'petrol'),
+
+      drivetrain: Drivetrain.fromApiValue(json['drivetrain'] as String?),
+
+      doors: (json['doors'] as num?)?.toInt() ?? 4,
+
+      mileage: (json['mileage'] as num?)?.toDouble() ?? 0.0,
+
+      trunkSpace: (json['trunkSpace'] as num?)?.toDouble(),
+
+      features:
+          (json['features'] as List<dynamic>?)
+              ?.map((e) => CarFeature.fromApiValue(e.toString()))
+              .whereType<CarFeature>()
+              .toList() ??
+          [],
+
       address: json['address'] == null
           ? null
           : Address.fromJson(json['address'] as Map<String, dynamic>),
-      isAvailable: json['isAvailable'] as bool,
-      images: List<String>.from(json['images'] ?? []),
-      ownerId: json['ownerId'] as String,
-      slug: json['slug'] as String,
+
+      isAvailable: json['isAvailable'] as bool? ?? true,
+
+      images:
+          (json['images'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+
+      ownerId: json['ownerId'] as String? ?? '',
+
+      slug: json['slug'] as String? ?? '',
+
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
@@ -59,7 +104,13 @@ class CarModel {
       'model': model,
       'year': year,
       'pricePerDay': pricePerDay,
-      'type': type,
+      'type': type.name,
+      'fuelType': fuelType.apiValue,
+      'drivetrain': drivetrain?.apiValue,
+      'doors': doors,
+      'mileage': mileage,
+      'trunkSpace': trunkSpace,
+      'features': features.map((e) => e.apiValue).toList(),
       'address': address?.toJson(),
       'isAvailable': isAvailable,
       'images': images,

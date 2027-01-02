@@ -37,9 +37,9 @@ class Appconfig {
     return contentType ?? 'application/octet-stream';
   }
 
-  String getImageKey() {
+  String getImageKey({required String prefixPath}) {
     final key = Uuid().v4();
-    return '${Constants.carsBrandsBucketPath}$key';
+    return '$prefixPath$key';
   }
 
   List<String> provinceList = [

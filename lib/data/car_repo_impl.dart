@@ -128,4 +128,22 @@ class CarRepoImpl implements CarRepo {
       return Left(ErrorModel(error: e.toString(), statusCode: 0));
     }
   }
+
+  @override
+  Future<Either<ErrorModel, String>> deleteImage({
+    required String filekey,
+  }) async {
+    try {
+      final response = await dio.delete('${Endpoints.deleteCarImage}/$filekey');
+      if (response.statusCode == 200) {
+        return Right('Success');
+      } else {
+        return Left(
+          ErrorModel(error: 'failed', statusCode: response.statusCode ?? 400),
+        );
+      }
+    } catch (e) {
+      return Left(ErrorModel(error: 'failed', statusCode: 400));
+    }
+  }
 }

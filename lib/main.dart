@@ -13,7 +13,6 @@ Future<void> main() async {
 
   await dotenv.load();
 
-  // 1. Initialize singletons (prefs, network cubit, language cubit, dio chain, repos, auth)
   await ServiceLocator.init();
 
   runApp(const MainApp());

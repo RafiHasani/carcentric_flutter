@@ -17,4 +17,6 @@ abstract class CarRepo {
     required List<FileUrlModel> carImageListUrl,
     required void Function(String id, int sent, int total) onProgress,
   });
+
+  Future<Either<ErrorModel, String>> deleteImage({required String filekey});
 }

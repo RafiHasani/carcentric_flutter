@@ -17,4 +17,5 @@ class Endpoints {
   //Cars
 
   static const String addCar = '/cars/add';
+  static const String deleteCarImage = 'cars/image';
 }

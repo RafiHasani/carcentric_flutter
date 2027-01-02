@@ -1,8 +1,10 @@
 import 'package:carcentric/core/constants/enums.dart';
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
+import 'package:carcentric/presentation/pages/car_feature_card_widget.dart';
 import 'package:carcentric/presentation/widgets/cache_network_image_widget.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
+import 'package:carcentric/presentation/widgets/image_widget.dart';
 import 'package:carcentric/presentation/widgets/slider_button_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,37 +21,10 @@ class CarDetailsPage extends StatefulWidget {
   State<CarDetailsPage> createState() => _CarDetailsPageState();
 }
 
-class _CarDetailItem {
-  const _CarDetailItem({required this.label, required this.value});
-
-  final String label;
-  final String value;
-}
-
 class _CarDetailsPageState extends State<CarDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<AppThemeCubit>().state.themeData;
-
-    final carType = CarType.values.firstWhere(
-      (type) => type.value == widget.car.type,
-      orElse: () => CarType.sedan,
-    );
-
-    final carDetails = <_CarDetailItem>[
-      _CarDetailItem(label: 'Brand', value: widget.car.brand),
-      _CarDetailItem(label: 'Model', value: widget.car.model),
-      _CarDetailItem(label: 'Year', value: widget.car.year.toString()),
-      _CarDetailItem(label: 'Type', value: carType.label),
-      _CarDetailItem(
-        label: 'Price per day',
-        value: '\$ ${widget.car.pricePerDay.toStringAsFixed(0)}',
-      ),
-      _CarDetailItem(
-        label: 'Availability',
-        value: widget.car.isAvailable ? 'Available' : 'Unavailable',
-      ),
-    ];
 
     final pageController = PageController(initialPage: 0);
 
@@ -67,30 +42,39 @@ class _CarDetailsPageState extends State<CarDetailsPage> {
       ),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // iamge list
-              SizedBox(
-                height: 200.h,
-                child: Stack(
-                  children: [
-                    PageView.builder(
-                      reverse: true,
-                      controller: pageController,
-                      itemCount: widget.car.images.length,
-                      itemBuilder: (context, index) {
-                        final image = widget.car.images[index];
-                        return Padding(
-                          padding: .all(8.r),
-                          child: ClipRRect(
-                            borderRadius: .circular(8.r),
-                            child: CachedNetworkImageWidget(image: image),
+        child: Column(
+          mainAxisSize: .max,
+          children: [
+            // iamge list
+            SizedBox(
+              height: 200.h,
+              child: Stack(
+                children: [
+                  widget.car.images.isEmpty
+                      ? ClipRRect(
+                          borderRadius: .circular(8.r),
+                          child: ImageWidget(
+                            height: 200.h,
+                            width: 0.9.sw,
+                            logo: '',
                           ),
-                        );
-                      },
-                    ),
-
+                        )
+                      : PageView.builder(
+                          reverse: true,
+                          controller: pageController,
+                          itemCount: widget.car.images.length,
+                          itemBuilder: (context, index) {
+                            final image = widget.car.images[index];
+                            return Padding(
+                              padding: .all(8.r),
+                              child: ClipRRect(
+                                borderRadius: .circular(8.r),
+                                child: CachedNetworkImageWidget(image: image),
+                              ),
+                            );
+                          },
+                        ),
+                  if (widget.car.images.isNotEmpty)
                     Padding(
                       padding: .only(bottom: 16.h),
                       child: Align(
@@ -106,12 +90,13 @@ class _CarDetailsPageState extends State<CarDetailsPage> {
                         ),
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
+            ),
 
-              // car details
-              SingleChildScrollView(
+            // car details
+            Expanded(
+              child: SingleChildScrollView(
                 child: Column(
                   children: [
                     Padding(
@@ -183,62 +168,39 @@ class _CarDetailsPageState extends State<CarDetailsPage> {
                             'Plane a future rental. Available is check for your selected dates. ',
                             style: theme.textTheme.bodySmall,
                           ),
+
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisExtent: 48.h,
+                                  mainAxisSpacing: 4.h,
+                                  crossAxisSpacing: 4.w,
+                                ),
+                            itemCount: widget.car.features.length,
+                            itemBuilder: (context, index) {
+                              final features = widget.car.features;
+                              final feature = features[index];
+
+                              return CarFeatureCardWidget(
+                                feature: feature,
+                                showSwitch: false,
+                                callback: (CarFeature feature) {},
+                              );
+                            },
+                          ),
                         ],
                       ),
-                    ),
-
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisExtent: 72.h,
-                        mainAxisSpacing: 4.h,
-                        crossAxisSpacing: 4.w,
-                      ),
-                      itemCount: carDetails.length,
-                      itemBuilder: (context, index) {
-                        final detail = carDetails[index];
-
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer,
-                            borderRadius: .circular(8.r),
-                          ),
-                          padding: .all(8.r),
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            mainAxisAlignment: .center,
-                            spacing: 4.h,
-                            children: [
-                              Text(
-                                detail.label,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontWeight: .w200,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-
-                              Text(
-                                detail.value,
-                                overflow: .ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: .w600,
-                                  color: theme.colorScheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
                     ),
                   ],
                 ),
               ),
+            ),
 
-              20.verticalSpace,
-            ],
-          ),
+            20.verticalSpace,
+          ],
         ),
       ),
       bottomNavigationBar: SafeArea(

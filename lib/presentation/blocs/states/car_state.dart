@@ -1,6 +1,7 @@
 import 'package:carcentric/core/models/car_model.dart';
 import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
+import 'package:carcentric/domain/models/car_dto.dart';
 import 'package:carcentric/domain/models/get_file_upload_url_response_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -26,6 +27,11 @@ enum CarApiState {
   addingCar,
   addingCarFailed,
   addingCarSuccess,
+
+  // delete car image
+  deletingCarImage,
+  deletingCarImageFailed,
+  deletingCarImageSuccess,
 }
 
 class CarState extends Equatable {
@@ -35,8 +41,9 @@ class CarState extends Equatable {
   final List<FileUrlModel>? uploadUrls;
   final List<String> imagesUploaded;
   final Map<String, double> imageProgress;
-
+  final String? deletingImageKey;
   final CarModel? car;
+  final CreateCarDto? createCarDto;
 
   const CarState({
     required this.apiCallStatus,
@@ -46,6 +53,8 @@ class CarState extends Equatable {
     this.imagesUploaded = const [],
     this.imageProgress = const {},
     this.car,
+    this.deletingImageKey,
+    this.createCarDto,
   });
 
   factory CarState.initial() =>
@@ -59,6 +68,8 @@ class CarState extends Equatable {
     List<String>? imagesUploaded,
     Map<String, double>? imageProgress,
     CarModel? car,
+    String? deletingImageKey,
+    CreateCarDto? createCarDto,
   }) {
     return CarState(
       apiCallStatus: apiCallStatus ?? this.apiCallStatus,
@@ -68,6 +79,8 @@ class CarState extends Equatable {
       imagesUploaded: imagesUploaded ?? this.imagesUploaded,
       imageProgress: imageProgress ?? this.imageProgress,
       car: car ?? this.car,
+      deletingImageKey: deletingImageKey ?? this.deletingImageKey,
+      createCarDto: createCarDto ?? this.createCarDto,
     );
   }
 
@@ -80,5 +93,7 @@ class CarState extends Equatable {
     imagesUploaded,
     imageProgress,
     car,
+    deletingImageKey,
+    createCarDto,
   ];
 }

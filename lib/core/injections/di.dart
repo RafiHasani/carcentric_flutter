@@ -63,7 +63,12 @@ class AppProviders {
           BlocProvider<AuthCubit>.value(value: ServiceLocator.authCubit),
           BlocProvider<AppTabCubit>(create: (_) => AppTabCubit()),
 
-          // Feature cubits that persist across routes
+          BlocProvider<HomePageCubit>(
+            create: (context) => HomePageCubit(
+              repo: context.read<HomeRepo>(),
+              prefs: context.read<SharedPreferences>(),
+            ),
+          ),
           BlocProvider<CarCubit>(
             create: (context) => CarCubit(repo: context.read<CarRepo>()),
           ),
@@ -73,27 +78,27 @@ class AppProviders {
     );
   }
 
-  /// Per-route wrapper for cubits that should be auto-disposed
-  /// (equivalent to Riverpod's `.autoDispose`).
-  static Widget homePage({required Widget child}) {
-    return BlocProvider(
-      create: (context) => HomePageCubit(
-        prefs: context.read<SharedPreferences>(),
-        repo: context.read<HomeRepo>(),
-      ),
-      child: child,
-    );
-  }
+  // /// Per-route wrapper for cubits that should be auto-disposed
+  // /// (equivalent to Riverpod's `.autoDispose`).
+  // static Widget homePage({required Widget child}) {
+  //   return BlocProvider(
+  //     create: (context) => HomePageCubit(
+  //       prefs: context.read<SharedPreferences>(),
+  //       repo: context.read<HomeRepo>(),
+  //     ),
+  //     child: child,
+  //   );
+  // }
 
-  static Widget searchPage({required Widget child}) {
-    return BlocProvider(
-      create: (context) => SearchCubit(
-        repo: context.read<SearchRepo>(),
-        prefs: context.read<SharedPreferences>(),
-      ),
-      child: child,
-    );
-  }
+  // static Widget searchPage({required Widget child}) {
+  //   return BlocProvider(
+  //     create: (context) => SearchCubit(
+  //       repo: context.read<SearchRepo>(),
+  //       prefs: context.read<SharedPreferences>(),
+  //     ),
+  //     child: child,
+  //   );
+  // }
 
   static Widget timer({required Widget child, int initialSeconds = 180}) {
     return BlocProvider(

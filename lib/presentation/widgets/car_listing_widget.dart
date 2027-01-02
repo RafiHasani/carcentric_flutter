@@ -37,10 +37,12 @@ class CarListingWidget extends StatelessWidget {
                 SizedBox(
                   height: 300.h,
                   width: 200.w,
-                  child: CachedNetworkImageWidget(
-                    image: item.images.first,
-                    fit: .cover,
-                  ),
+                  child: item.images.isEmpty
+                      ? ImageWidget(logo: '')
+                      : CachedNetworkImageWidget(
+                          image: item.images.first,
+                          fit: .cover,
+                        ),
                 ),
 
                 Padding(
@@ -106,6 +108,7 @@ class CarListingWidget extends StatelessWidget {
                           final brand = state.carBrandsList?.firstWhere((item) {
                             return this.item.brand == item.name;
                           });
+
                           return Container(
                             padding: .only(left: 8.w, right: 4.w),
                             decoration: BoxDecoration(

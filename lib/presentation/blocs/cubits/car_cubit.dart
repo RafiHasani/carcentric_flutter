@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:carcentric/core/configs/appconfig.dart';
+import 'package:carcentric/core/constants/contants.dart';
 import 'package:carcentric/core/models/file_upload_model.dart';
 import 'package:carcentric/core/utils/error_model.dart';
 import 'package:carcentric/domain/models/car_dto.dart';
@@ -33,7 +34,9 @@ class CarCubit extends Cubit<CarState> {
       final hash = sha256.convert(bytes).toString();
 
       if (existingHashes.add(hash)) {
-        final key = Appconfig().getImageKey();
+        final key = Appconfig().getImageKey(
+          prefixPath: Constants.carsBucketPath,
+        );
         oldImages.add(
           FileUploadModel(
             fileName: image.name,
@@ -180,11 +183,34 @@ class CarCubit extends Cubit<CarState> {
     }
   }
 
-  void removeSelectedImage(String imageKey) {
+  void setCreateCarDtoState(CreateCarDto? carDto) {
+    emit(state.copyWith(createCarDto: carDto));
+  }
+
+  Future<void> removeSelectedImage(String imageKey) async {
+    emit(
+      state.copyWith(
+        apiCallStatus: .deletingCarImage,
+        deletingImageKey: imageKey,
+      ),
+    );
     List<FileUploadModel> images = List.from(state.carImageList);
 
-    images.removeWhere((item) => item.fileKey == imageKey);
+    final response = await repo.deleteImage(filekey: imageKey);
 
-    emit(state.copyWith(carImageList: images));
+    response.fold(
+      (error) {
+        emit(state.copyWith(apiCallStatus: .deletingCarImageFailed));
+      },
+      (reponse) {
+        images.removeWhere((item) => item.fileKey == imageKey);
+        emit(
+          state.copyWith(
+            carImageList: images,
+            apiCallStatus: .deletingCarImageSuccess,
+          ),
+        );
+      },
+    );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:carcentric/presentation/blocs/cubits/app_theme_cubit.dart';
 import 'package:carcentric/presentation/blocs/cubits/car_cubit.dart';
 import 'package:carcentric/presentation/blocs/states/car_state.dart';
+import 'package:carcentric/presentation/widgets/circular_progress_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -37,22 +38,32 @@ class ImageCardViewWidget extends StatelessWidget {
                   child: Image.file(File(image.path), fit: .cover),
                 ),
               ),
+
               Align(
                 alignment: .topEnd,
                 child: SizedBox(
                   height: 20.h,
                   width: 20.w,
-                  child: Padding(
-                    padding: .directional(top: 8.h, end: 8.w),
-                    child: IconButton.filled(
-                      padding: .zero,
-                      iconSize: 12.r,
-                      onPressed: () {
-                        context.read<CarCubit>().removeSelectedImage(imageKey);
-                      },
-                      icon: Icon(Icons.close),
-                    ),
-                  ),
+                  child:
+                      (carState.apiCallStatus == .deletingCarImage &&
+                          carState.deletingImageKey == imageKey)
+                      ? Padding(
+                          padding: .directional(top: 8.h, end: 8.w),
+                          child: CircularProgressWidget(),
+                        )
+                      : Padding(
+                          padding: .directional(top: 8.h, end: 8.w),
+                          child: IconButton.filled(
+                            padding: .zero,
+                            iconSize: 12.r,
+                            onPressed: () {
+                              context.read<CarCubit>().removeSelectedImage(
+                                imageKey,
+                              );
+                            },
+                            icon: Icon(Icons.close),
+                          ),
+                        ),
                 ),
               ),
 

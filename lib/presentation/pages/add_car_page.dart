@@ -11,6 +11,8 @@ import 'package:carcentric/presentation/blocs/cubits/home_page_cubit.dart';
 import 'package:carcentric/presentation/blocs/states/app_theme_state.dart';
 import 'package:carcentric/presentation/blocs/states/car_state.dart';
 import 'package:carcentric/presentation/blocs/states/home_page_state.dart';
+import 'package:carcentric/presentation/pages/add_car_specs_page.dart';
+import 'package:carcentric/presentation/pages/home_page.dart';
 import 'package:carcentric/presentation/widgets/custom_appbar_widget.dart';
 import 'package:carcentric/presentation/widgets/image_upload_card_widget.dart';
 import 'package:carcentric/presentation/widgets/loader_widget.dart';
@@ -23,7 +25,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddCarPage extends StatefulWidget {
-  static const String path = '/AddCarPage';
+  static const String path = '/addcarpage';
 
   const AddCarPage({super.key});
 
@@ -33,7 +35,6 @@ class AddCarPage extends StatefulWidget {
 
 class AddCarPageState extends State<AddCarPage> {
   final addCarFormKey = GlobalKey<FormState>();
-
   final titleController = TextEditingController();
   final brandController = TextEditingController();
   final modelController = TextEditingController();
@@ -42,8 +43,9 @@ class AddCarPageState extends State<AddCarPage> {
 
   String? selectedYear;
   String? selectedCity;
-  CarType? selectedType;
   CarBrandModel? selectedBrand;
+
+  CreateCarDto carDto = CreateCarDto.initial;
 
   @override
   void dispose() {
@@ -99,6 +101,11 @@ class AddCarPageState extends State<AddCarPage> {
                     context.pop();
                   } else if (carState.apiCallStatus == .addingCarFailed) {
                     context.showMySnackBar(content: 'Adding car failed');
+                  } else if (carState.apiCallStatus ==
+                      .deletingCarImageFailed) {
+                    context.showMySnackBar(
+                      content: 'deleting car image failed',
+                    );
                   }
                 },
                 builder: (context, carState) {
@@ -190,31 +197,6 @@ class AddCarPageState extends State<AddCarPage> {
                               ),
                               validator: (v) => requiredValidator(v, 'Model'),
                             ),
-                            // Type
-                            DropdownButtonFormField<CarType>(
-                              initialValue: selectedType,
-                              hint: Text(
-                                'Type',
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                              dropdownColor: AppColors.containerBackroundColor,
-
-                              items: CarType.values
-                                  .map(
-                                    (item) => DropdownMenuItem<CarType>(
-                                      value: item,
-                                      child: Text(
-                                        item.label,
-                                        style: theme.textTheme.bodyMedium,
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (v) =>
-                                  setState(() => selectedType = v),
-                              validator: (v) =>
-                                  (v == null) ? 'Car type is required' : null,
-                            ),
 
                             // Year
                             DropdownButtonFormField<String>(
@@ -267,6 +249,18 @@ class AddCarPageState extends State<AddCarPage> {
                               validator: (v) => (v == null || v.isEmpty)
                                   ? 'City is required'
                                   : null,
+                            ),
+
+                            Row(
+                              mainAxisAlignment: .end,
+                              children: [
+                                TextButton(
+                                  onPressed: () async {
+                                    navgiateToAddCarSpecs();
+                                  },
+                                  child: Text('Add Specifications *'),
+                                ),
+                              ],
                             ),
 
                             // Address 1
@@ -380,27 +374,34 @@ class AddCarPageState extends State<AddCarPage> {
                         addCarFormKey.currentState?.validate() ?? false;
                     if (!isValid) return;
 
-                    final carDto = CreateCarDto(
-                      title: titleController.text.trim(),
-                      brand: selectedBrand?.name ?? '',
-                      model: modelController.text.trim(),
-                      year: int.parse('${selectedYear ?? DateTime.now().year}'),
-                      carType: selectedType ?? CarType.commercial,
-                      pricePerDay: 45.0,
-                      address: Address(
-                        addressLine1: addressLine1Controller.text.trim(),
-                        addressLine2: addressLine2Controller.text.trim(),
-                        city: selectedCity,
-                        coordinate: AddressCoordinate(
-                          lat: 34.5553,
-                          lng: 69.2075,
-                        ),
-                      ),
-                      isAvailable: true,
-                      images: [],
-                    );
+                    final carState = context
+                        .read<CarCubit>()
+                        .state
+                        .createCarDto;
 
-                    context.read<CarCubit>().addCar(carDto);
+                    if (carState != null) {
+                      final dto = carState.copyWith(
+                        title: titleController.text.trim(),
+                        brand: selectedBrand?.name ?? '',
+                        model: modelController.text.trim(),
+                        year: int.parse(
+                          '${selectedYear ?? DateTime.now().year}',
+                        ),
+                        pricePerDay: 45.0,
+                        address: Address(
+                          addressLine1: addressLine1Controller.text.trim(),
+                          addressLine2: addressLine2Controller.text.trim(),
+                          city: selectedCity,
+                          coordinate: AddressCoordinate(
+                            lat: 34.5553,
+                            lng: 69.2075,
+                          ),
+                        ),
+                        isAvailable: true,
+                      );
+
+                      context.read<CarCubit>().addCar(dto);
+                    }
                   },
                   child: const Text('Submit'),
                 ),
@@ -410,6 +411,17 @@ class AddCarPageState extends State<AddCarPage> {
         );
       },
     );
+  }
+
+  void navgiateToAddCarSpecs() async {
+    final dto = await context.push<CreateCarDto>(
+      AddCarSpecsPage.path,
+      extra: carDto,
+    );
+
+    if (dto != null && mounted) {
+      context.read<CarCubit>().setCreateCarDtoState(dto);
+    }
   }
 
   Future<void> pickImageToUpload() async {
